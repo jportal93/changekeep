@@ -16,9 +16,17 @@ spec:
     - Egress
     {{- end }}
   ingress:
-    {{- if and .Values.metrics.enabled .Values.networkPolicy.metricsFrom }}
+    {{- $bundled := and .Values.metrics.enabled .Values.monitoring.bundled.enabled }}
+    {{- if and .Values.metrics.enabled (or .Values.networkPolicy.metricsFrom $bundled) }}
     - from:
-        {{- toYaml .Values.networkPolicy.metricsFrom | nindent 8 }}
+        {{- with .Values.networkPolicy.metricsFrom }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if $bundled }}
+        - podSelector:
+            matchLabels:
+              {{- include "changekeep.monitoringSelector" (dict "root" . "component" "prometheus") | nindent 14 }}
+        {{- end }}
       ports:
         - port: {{ .Values.metrics.port }}
     {{- end }}

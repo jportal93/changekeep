@@ -76,6 +76,9 @@ Todos los valores del chart. Los valores por defecto están en [`charts/changeke
 | `metrics.prometheusRule.maxLagSeconds` | `300` | Umbral de `ChangekeepLagHigh` |
 | `metrics.prometheusRule.maxSilenceMinutes` | `60` | Umbral de `ChangekeepNoEvents` |
 | `metrics.grafanaDashboard.enabled` | `false` | Dashboard de métricas para el sidecar de Grafana |
+| `monitoring.bundled.enabled` | `false` | Instala un Prometheus y un Grafana pequeños que vigilan solo este release |
+| `monitoring.bundled.prometheus` | | `image`, `interval` (`30s`), `retention` (`7d`), `storage.size` y `storage.storageClass` (volumen temporal si está vacío), `alertmanagers`, `resources` |
+| `monitoring.bundled.grafana` | | `image`, `resources` |
 | `logs.lokiRules.enabled` | `false` | Alertas de logs para Loki |
 | `logs.lokiRules.format` | `configmap` | `configmap` o `prometheusRule` |
 | `logs.grafanaDashboard.enabled` | `false` | Dashboard de logs |

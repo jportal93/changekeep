@@ -22,6 +22,32 @@ Cada pod lleva las etiquetas `changekeep.io/source` y `changekeep.io/source-type
 
 Usa `podAnnotations` y `podLabels` para lo que tu recolector necesite.
 
+## Monitoreo incluido
+
+Sin un stack de monitoreo en el cluster, el chart puede instalar uno pequeño junto a los conectores:
+
+```yaml
+monitoring:
+  bundled:
+    enabled: true
+```
+
+```bash
+kubectl -n <namespace> port-forward svc/<release>-changekeep-grafana 3000
+```
+
+Abre `http://localhost:3000`: el dashboard de Changekeep es la página de inicio.
+
+- Instala un Prometheus y un Grafana, con el dashboard y las alertas de métricas de esta página ya cargados.
+- Prometheus lee solo los conectores de este release. No necesita permisos sobre el cluster.
+- Grafana es de solo lectura y no tiene inicio de sesión: quien llegue a su Service ve el dashboard. Los Services son internos al cluster. No los expongas sin tu propia autenticación por delante.
+- Con `networkPolicy.enabled`, el Prometheus incluido es el único pod que puede leer el puerto de métricas, además de los de `networkPolicy.metricsFrom`.
+- Las métricas se guardan 7 días (`prometheus.retention`) en un volumen temporal: se pierden cuando se reemplaza el pod de Prometheus. Define `prometheus.storage.size` para guardarlas en un volumen persistente.
+- Las alertas se ven en Prometheus. Para recibir avisos, indica tu Alertmanager en `prometheus.alertmanagers`, por ejemplo `["alertmanager.monitoring:9093"]`.
+- Suma unos 100m de CPU y 384Mi de memoria en solicitudes.
+
+Sirve para vigilar Changekeep, no para reemplazar un stack de monitoreo. Si el cluster ya tiene Prometheus y Grafana, usa las plantillas de abajo.
+
 ## Plantillas
 
 | Plantilla | Valor |

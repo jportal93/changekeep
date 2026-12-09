@@ -238,8 +238,9 @@ class MySQL(Relational):
         return ["env", f"MYSQL_PWD={self.secrets[0]}", "mysql", "-uroot", "shop", "-e", sql]
 
     def init(self, ns):
-        for _ in range(30):
-            if kubectl(ns, "exec", self.workload, "--", *self.mysql("select 1"), check=False):
+        ready = ["env", f"MYSQL_PWD={self.secrets[0]}", "mysql", "-uroot", "-h127.0.0.1", "shop", "-e", "select 1"]
+        for _ in range(60):  # over TCP: the server that prepares the data directory only listens on the socket, and stops afterwards
+            if kubectl(ns, "exec", self.workload, "--", *ready, check=False):
                 break
             time.sleep(5)
         execute(ns, self.workload, *self.mysql(f"create table if not exists orders (id int auto_increment primary key, test varchar(64), n int, {self.columns})"))
@@ -301,7 +302,15 @@ class SQLServer(Relational):
         return ["kubectl", "--context", PROFILE, "-n", ns, "exec", self.workload, "--", *self.sqlcmd(sql)]
 
     def lose_position(self, ns):
-        """Clean the change table up to the newest LSN."""
+        """Clean the change table up to the newest LSN, once the capture job has copied what was written."""
+        count, stable = None, 0
+        for _ in range(24):
+            now = kubectl(ns, "exec", self.workload, "--", *self.sqlcmd("set nocount on; select count(*) from cdc.dbo_orders_CT"), check=False).split()
+            stable = stable + 1 if now and now == count else 0
+            count = now
+            if stable >= 2:
+                break
+            time.sleep(5)
         execute(ns, self.workload, *self.sqlcmd(
             "declare @lsn binary(10) = sys.fn_cdc_get_max_lsn(); "
             "exec sys.sp_cdc_cleanup_change_table @capture_instance = 'dbo_orders', @low_water_mark = @lsn"))
@@ -888,8 +897,44 @@ def network_policy_check(ns, sink):
     return blocked
 
 
+def monitoring_scenario(source, sink, ns):
+    """The bundled Prometheus scrapes the connector through the network policy and Grafana shows it, read only and without a login."""
+    kubectl(ns, "rollout", "status", "statefulset/changekeep-prometheus", "--timeout=300s")
+    kubectl(ns, "rollout", "status", "deploy/changekeep-grafana", "--timeout=300s")
+    write(source, ns, f"run-{int(time.time())}", 1, 50)
+
+    def fetch(workload, url):
+        return kubectl(ns, "exec", workload, "--", "wget", "-q", "-O", "-", "-T", "8", url, check=False)
+
+    def value(out):
+        try:
+            return json.loads(out)["data"]["result"][0]["value"][1]
+        except (ValueError, KeyError, IndexError):
+            return None
+
+    query = "/api/v1/query?query=" + f'debezium_metrics_Connected{{context="streaming",namespace="{ns}"}}'.replace('"', "%22")
+    connected = None
+    for _ in range(30):
+        connected = value(fetch("statefulset/changekeep-prometheus", "http://localhost:9090" + query))
+        if connected == "1":
+            break
+        time.sleep(5)
+    rules = fetch("statefulset/changekeep-prometheus", "http://localhost:9090/api/v1/rules")
+    grafana = "http://changekeep-grafana:3000"
+    dashboards = fetch("statefulset/changekeep-prometheus", grafana + "/api/search?type=dash-db")
+    through = value(fetch("statefulset/changekeep-prometheus", grafana + "/api/datasources/proxy/uid/changekeep" + query))
+    admin = fetch("statefulset/changekeep-prometheus", grafana.replace("//", "//admin:admin@") + "/api/admin/settings")
+    direct = fetch("deploy/changekeep-grafana", "http://changekeep-orders:9404/metrics")
+    checks = {"Prometheus sees the connector streaming": connected == "1", "alert rules loaded": "ChangekeepNotStreaming" in rules,
+              "dashboard in Grafana without a login": '"uid":"changekeep"' in dashboards, "Grafana reads Prometheus": through == "1",
+              "the default administrator cannot sign in": admin.strip() == "", "only Prometheus reaches the metrics port": "debezium_metrics" not in direct}
+    print("   " + ", ".join(f"{name}: {ok}" for name, ok in checks.items()), flush=True)
+    print(f"   {'PASS' if all(checks.values()) else 'FAIL'}", flush=True)
+    return all(checks.values())
+
+
 SCENARIOS = {"restart": restart_scenario, "recovery": recovery_scenario, "tls": tls_scenario, "pii": pii_scenario, "bounded": bounded_scenario,
-             "shred": shred_scenario}
+             "shred": shred_scenario, "monitoring": monitoring_scenario}
 
 
 def run(source_name, sink_name, keep, scenario="restart", network_policy=False, kms=None):
@@ -908,6 +953,9 @@ def run(source_name, sink_name, keep, scenario="restart", network_policy=False, 
             overrides["source"]["pii"] = source.pii
     if scenario == "pii":
         overrides["source"] = {"pii": source.pii}
+    if scenario == "monitoring":
+        overrides["networkPolicy"] = NETWORK_POLICY
+        overrides["monitoring"] = {"bundled": {"enabled": True, "prometheus": {"interval": "5s"}}}
     if scenario == "shred":
         overrides["source"] = source.shred_policy
         overrides["pii"] = {"keyStore": {"cacheSeconds": 5}}
@@ -944,7 +992,8 @@ def main():
                              "tls: require TLS against a plaintext database and expect a refusal. "
                              "bounded: like recovery, and the rebuilding snapshot must skip rows that did not change. "
                              "pii: declare personal data fields and check that they never reach the sink in clear. "
-                             "shred: encrypt fields, destroy the key of one person and check that their values cannot be read again")
+                             "shred: encrypt fields, destroy the key of one person and check that their values cannot be read again. "
+                             "monitoring: the bundled Prometheus and Grafana show the connector, with the network policy on")
     parser.add_argument("--network-policy", action="store_true", help="install with the NetworkPolicy on and check that it is enforced")
     parser.add_argument("--kms", choices=["vault", "vault-tls"], help="with --scenario shred: keep the keys wrapped by OpenBao (the Vault API), opened with the pod's service account. "
                         "vault-tls: over TLS, with a certificate authority made for the run (needs openssl)")

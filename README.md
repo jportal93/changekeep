@@ -133,6 +133,7 @@ More examples in [examples/](examples/).
 | `metrics.serviceMonitor.enabled` | `false` | Create a ServiceMonitor |
 | `metrics.prometheusRule.enabled` | `false` | Create alert rules |
 | `metrics.grafanaDashboard.enabled` | `false` | Create the dashboard ConfigMap for the Grafana sidecar |
+| `monitoring.bundled.enabled` | `false` | Install a small Prometheus and Grafana that watch only this release |
 | `logs.lokiRules.enabled` | `false` | Create log alert rules for Loki |
 | `logs.grafanaDashboard.enabled` | `false` | Create the logs dashboard (Loki) |
 | `podAnnotations` / `podLabels` | `{}` | Extra pod metadata, for example for log collectors |

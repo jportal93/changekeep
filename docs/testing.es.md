@@ -94,6 +94,10 @@ Exige TLS contra una base que solo habla sin cifrar. El conector debe negarse a 
 | MongoDB | Se niega |
 | PostgreSQL | Se niega |
 
+### `monitoring`
+
+Instala el Prometheus y el Grafana incluidos con la NetworkPolicy activa. Falla a menos que Prometheus vea el conector transmitiendo, las reglas de alerta estén cargadas, Grafana muestre el dashboard y lea Prometheus sin inicio de sesión, el administrador por defecto no pueda entrar y ningún otro pod llegue al puerto de métricas. Pasa en PostgreSQL con Kafka.
+
 ### `--network-policy`
 
 Corre el escenario de reinicio con la NetworkPolicy activa, y luego comprueba que otro pod no puede alcanzar al conector y que el conector no puede alcanzar un puerto que no está en la lista. Un pod sin la política sí alcanza ese mismo destino, así que el bloqueo viene de la política.

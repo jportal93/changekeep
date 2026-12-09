@@ -8,3 +8,8 @@ before the connectors start publishing.
 
 Check a connector:
   kubectl -n {{ .Release.Namespace }} logs statefulset/{{ include "changekeep.fullname" . }}-<source> -f
+{{- if .Values.monitoring.bundled.enabled }}
+
+See the dashboard at http://localhost:3000 after:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "changekeep.fullname" . }}-grafana 3000
+{{- end }}

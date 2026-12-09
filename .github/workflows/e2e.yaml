@@ -122,6 +122,9 @@ jobs:
             sink: pubsub
             flags: --scenario pii --accept-mssql-eula
           - source: postgres
+            sink: kafka
+            flags: --scenario monitoring
+          - source: postgres
             sink: pubsub
             flags: --scenario shred
           - source: postgres
@@ -155,3 +158,15 @@ jobs:
         run: pip install -r keys/requirements.txt
       - name: Run ${{ matrix.source }} to ${{ matrix.sink }} ${{ matrix.flags }}
         run: ./test/e2e/run.py --source ${{ matrix.source }} --sink ${{ matrix.sink }} ${{ matrix.flags }}
+      - name: Show the pods of the failed run
+        if: failure()
+        run: |
+          export KUBECONFIG=/tmp/changekeep-e2e-kubeconfig
+          kubectl --context changekeep get pods -A -o wide || true
+          for ns in $(kubectl --context changekeep get namespaces -o name | grep -o 'e2e-.*'); do
+            kubectl --context changekeep -n "$ns" describe pod -l app.kubernetes.io/name=changekeep | tail -n 60 || true
+            for container in transform config debezium; do
+              kubectl --context changekeep -n "$ns" logs changekeep-orders-0 -c "$container" --tail=80 || true
+              kubectl --context changekeep -n "$ns" logs changekeep-orders-0 -c "$container" --previous --tail=80 || true
+            done
+          done

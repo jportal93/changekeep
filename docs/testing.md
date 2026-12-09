@@ -94,6 +94,10 @@ Requires TLS against a database that only speaks plaintext. The connector must r
 | MongoDB | Refused |
 | PostgreSQL | Refused |
 
+### `monitoring`
+
+Installs the bundled Prometheus and Grafana with the NetworkPolicy on. Fails unless Prometheus sees the connector streaming, the alert rules are loaded, Grafana shows the dashboard and reads Prometheus without a login, the default administrator cannot sign in, and no other pod reaches the metrics port. Passes on PostgreSQL with Kafka.
+
 ### `--network-policy`
 
 Runs the restart scenario with the NetworkPolicy on, then checks that another pod cannot reach the connector and that the connector cannot reach a port that is not listed. A pod without the policy reaches the same destination, so the block comes from the policy.

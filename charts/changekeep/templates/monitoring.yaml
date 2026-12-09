@@ -1,0 +1,267 @@
+{{- $m := .Values.monitoring.bundled }}
+{{- if $m.enabled }}
+{{- if not .Values.metrics.enabled }}
+{{- fail "monitoring.bundled.enabled needs metrics.enabled" }}
+{{- end }}
+{{- $full := include "changekeep.fullname" . }}
+{{- $prometheus := dict "root" . "component" "prometheus" }}
+{{- $grafana := dict "root" . "component" "grafana" }}
+{{- $names := list }}
+{{- range .Values.sources }}
+{{- $names = append $names .name }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $full }}-prometheus
+  labels:
+    {{- include "changekeep.monitoringLabels" $prometheus | nindent 4 }}
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: {{ $m.prometheus.interval }}
+      evaluation_interval: {{ $m.prometheus.interval }}
+    rule_files:
+      - /etc/prometheus/rules.yml
+    {{- with $m.prometheus.alertmanagers }}
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets:
+                {{- toYaml . | nindent 16 }}
+    {{- end }}
+    scrape_configs:
+      {{- range $s := .Values.sources }}
+      {{- $name := include "changekeep.sourceName" (dict "root" $ "source" $s) }}
+      - job_name: {{ $s.name }}
+        static_configs:
+          - targets: ["{{ $name }}:{{ $.Values.metrics.port }}"]
+            labels:
+              namespace: {{ $.Release.Namespace }}
+              pod: {{ $name }}-0
+      {{- end }}
+  rules.yml: |
+    groups:
+      {{- include "changekeep.ruleGroups" . | nindent 6 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $full }}-prometheus
+  labels:
+    {{- include "changekeep.monitoringLabels" $prometheus | nindent 4 }}
+spec:
+  selector:
+    {{- include "changekeep.monitoringSelector" $prometheus | nindent 4 }}
+  ports:
+    - name: http
+      port: 9090
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $full }}-prometheus
+  labels:
+    {{- include "changekeep.monitoringLabels" $prometheus | nindent 4 }}
+spec:
+  serviceName: {{ $full }}-prometheus
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "changekeep.monitoringSelector" $prometheus | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "changekeep.monitoringLabels" $prometheus | nindent 8 }}
+      annotations:
+        checksum/config: {{ printf "%s%s%s" (toJson $m.prometheus) (include "changekeep.ruleGroups" .) (join "," $names) | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prometheus
+          image: {{ $m.prometheus.image }}
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time={{ $m.prometheus.retention }}
+          ports:
+            - name: http
+              containerPort: 9090
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+          resources:
+            {{- toYaml $m.prometheus.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+            - name: data
+              mountPath: /prometheus
+      volumes:
+        - name: config
+          configMap:
+            name: {{ $full }}-prometheus
+        {{- if not $m.prometheus.storage.size }}
+        - name: data
+          emptyDir: {}
+        {{- end }}
+  {{- if $m.prometheus.storage.size }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with $m.prometheus.storage.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ $m.prometheus.storage.size }}
+  {{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $full }}-grafana
+  labels:
+    {{- include "changekeep.monitoringLabels" $grafana | nindent 4 }}
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: changekeep
+        type: prometheus
+        access: proxy
+        url: http://{{ $full }}-prometheus:9090
+        isDefault: true
+        editable: false
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: changekeep
+        type: file
+        allowUiUpdates: false
+        options:
+          path: /dashboards
+  changekeep.json: |-
+    {{- .Files.Get "dashboards/changekeep.json" | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $full }}-grafana
+  labels:
+    {{- include "changekeep.monitoringLabels" $grafana | nindent 4 }}
+spec:
+  selector:
+    {{- include "changekeep.monitoringSelector" $grafana | nindent 4 }}
+  ports:
+    - name: http
+      port: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $full }}-grafana
+  labels:
+    {{- include "changekeep.monitoringLabels" $grafana | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "changekeep.monitoringSelector" $grafana | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "changekeep.monitoringLabels" $grafana | nindent 8 }}
+      annotations:
+        checksum/config: {{ printf "%s%s" $full (.Files.Get "dashboards/changekeep.json") | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 472
+        fsGroup: 472
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: grafana
+          image: {{ $m.grafana.image }}
+          env:
+            - name: GF_AUTH_ANONYMOUS_ENABLED
+              value: "true"
+            - name: GF_AUTH_ANONYMOUS_ORG_ROLE
+              value: Viewer
+            - name: GF_AUTH_DISABLE_LOGIN_FORM
+              value: "true"
+            - name: GF_AUTH_BASIC_ENABLED
+              value: "false"
+            - name: GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION
+              value: "true"
+            - name: GF_ANALYTICS_REPORTING_ENABLED
+              value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+              value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES
+              value: "false"
+            - name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
+              value: /dashboards/changekeep.json
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 30
+          resources:
+            {{- toYaml $m.grafana.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/grafana/provisioning/datasources/datasources.yaml
+              subPath: datasources.yaml
+            - name: config
+              mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
+              subPath: dashboards.yaml
+            - name: config
+              mountPath: /dashboards/changekeep.json
+              subPath: changekeep.json
+            - name: data
+              mountPath: /var/lib/grafana
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: {{ $full }}-grafana
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+{{- end }}

@@ -349,3 +349,49 @@ groups:
         annotations:
           summary: "{{ "{{" }} $labels.pod {{ "}}" }} logged {{ "{{" }} $value {{ "}}" }} errors in 10 minutes"
 {{- end -}}
+
+{{- define "changekeep.ruleGroups" -}}
+{{- $r := .Values.metrics.prometheusRule -}}
+- name: changekeep
+  rules:
+    - alert: ChangekeepLagHigh
+      expr: max by (namespace, server) (debezium_metrics_MilliSecondsBehindSource{context="streaming"}) / 1000 > {{ $r.maxLagSeconds }}
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "{{ "{{" }} $labels.server {{ "}}" }} is {{ "{{" }} $value | humanizeDuration {{ "}}" }} behind its source"
+    - alert: ChangekeepNoEvents
+      expr: min by (namespace, server) (debezium_metrics_MilliSecondsSinceLastEvent{context="streaming"}) / 60000 > {{ $r.maxSilenceMinutes }}
+      for: 5m
+      labels:
+        severity: info
+      annotations:
+        summary: "{{ "{{" }} $labels.server {{ "}}" }} has not captured a change for {{ "{{" }} $value | printf \"%.0f\" {{ "}}" }} minutes"
+    - alert: ChangekeepNotStreaming
+      expr: max by (namespace, server) (debezium_metrics_Connected{context="streaming"}) == 0
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "{{ "{{" }} $labels.server {{ "}}" }} lost its connection to the source and did not recover"
+    - alert: ChangekeepSnapshotRunning
+      expr: max by (namespace, server) (debezium_metrics_SnapshotRunning{context="snapshot"}) == 1
+      for: 15m
+      labels:
+        severity: warning
+      annotations:
+        summary: "{{ "{{" }} $labels.server {{ "}}" }} has been snapshotting for more than 15 minutes"
+{{- end -}}
+
+{{- define "changekeep.monitoringSelector" -}}
+app.kubernetes.io/name: {{ include "changekeep.name" .root }}-monitoring
+app.kubernetes.io/instance: {{ .root.Release.Name }}
+app.kubernetes.io/component: {{ .component }}
+{{- end -}}
+
+{{- define "changekeep.monitoringLabels" -}}
+{{ include "changekeep.monitoringSelector" . }}
+app.kubernetes.io/managed-by: {{ .root.Release.Service }}
+helm.sh/chart: {{ printf "%s-%s" .root.Chart.Name .root.Chart.Version }}
+{{- end -}}

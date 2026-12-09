@@ -76,6 +76,9 @@ Every value of the chart. Defaults are in [`charts/changekeep/values.yaml`](http
 | `metrics.prometheusRule.maxLagSeconds` | `300` | Threshold for `ChangekeepLagHigh` |
 | `metrics.prometheusRule.maxSilenceMinutes` | `60` | Threshold for `ChangekeepNoEvents` |
 | `metrics.grafanaDashboard.enabled` | `false` | Metrics dashboard for the Grafana sidecar |
+| `monitoring.bundled.enabled` | `false` | Install a small Prometheus and Grafana that watch only this release |
+| `monitoring.bundled.prometheus` | | `image`, `interval` (`30s`), `retention` (`7d`), `storage.size` and `storage.storageClass` (temporary volume when empty), `alertmanagers`, `resources` |
+| `monitoring.bundled.grafana` | | `image`, `resources` |
 | `logs.lokiRules.enabled` | `false` | Log alerts for Loki |
 | `logs.lokiRules.format` | `configmap` | `configmap` or `prometheusRule` |
 | `logs.grafanaDashboard.enabled` | `false` | Logs dashboard |
