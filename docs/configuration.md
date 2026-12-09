@@ -70,7 +70,7 @@ Every value of the chart. Defaults are in [`charts/changekeep/values.yaml`](http
 | Key | Default | Description |
 |---|---|---|
 | `metrics.enabled` | `true` | Prometheus metrics on port 9404 |
-| `metrics.jmxExporter.download` | `true` | Download the metrics agent, checked against a SHA-256. It is downloaded once and kept on the data volume: later starts do not need the network |
+| `metrics.jmxExporter.download` | `true` | Download the metrics agent, checked against a SHA-256. It is downloaded once, from Maven Central or its Google mirror, and kept on the data volume: later starts do not need the network |
 | `metrics.serviceMonitor.enabled` | `false` | Create a ServiceMonitor |
 | `metrics.prometheusRule.enabled` | `false` | Create metric alerts |
 | `metrics.prometheusRule.maxLagSeconds` | `300` | Threshold for `ChangekeepLagHigh` |

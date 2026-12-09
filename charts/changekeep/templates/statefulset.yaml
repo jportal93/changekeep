@@ -187,12 +187,20 @@ spec:
                 echo "metrics agent taken from the data volume"
                 exit 0
               fi
-              if ! curl -sSfL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 10 --max-time 120 -o "$JAR" "$URL"; then
-                echo "the metrics agent could not be downloaded from $URL. Set metrics.jmxExporter.url to a mirror, or metrics.jmxExporter.download=false with an image that includes it" >&2
-                exit 1
-              fi
-              if ! echo "$SHA256  $JAR" | sha256sum -c - >/dev/null; then
-                echo "the metrics agent downloaded from $URL does not match metrics.jmxExporter.sha256, it is not used" >&2
+              got=""
+              for url in $URL $MIRROR; do
+                if ! curl -sSfL --retry 3 --retry-all-errors --retry-delay 3 --connect-timeout 10 --max-time 120 -o "$JAR" "$url"; then
+                  echo "the metrics agent could not be downloaded from $url" >&2
+                elif ! echo "$SHA256  $JAR" | sha256sum -c - >/dev/null; then
+                  echo "the metrics agent downloaded from $url does not match metrics.jmxExporter.sha256, it is not used" >&2
+                else
+                  got=$url
+                  break
+                fi
+              done
+              if [ -z "$got" ]; then
+                rm -f "$JAR"
+                echo "no metrics agent: set metrics.jmxExporter.url to a source you can reach, or metrics.jmxExporter.download=false with an image that includes it" >&2
                 exit 1
               fi
               rm -f /changekeep/data/jmx-agent-*.jar
@@ -203,6 +211,8 @@ spec:
               value: {{ $jmx.path }}
             - name: URL
               value: {{ default (printf "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/%s/jmx_prometheus_javaagent-%s.jar" $jmx.version $jmx.version) $jmx.url }}
+            - name: MIRROR
+              value: {{ if $jmx.url }}""{{ else }}{{ printf "https://maven-central.storage-download.googleapis.com/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/%s/jmx_prometheus_javaagent-%s.jar" $jmx.version $jmx.version }}{{ end }}
             - name: SHA256
               value: {{ required "metrics.jmxExporter.sha256 is required when the agent is downloaded" $jmx.sha256 }}
           resources:
