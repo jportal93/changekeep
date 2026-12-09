@@ -1,0 +1,17 @@
+sink:
+  type: kinesis
+  kinesis:
+    region: us-east-1
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/changekeep
+
+sources:
+  - name: orders
+    type: postgres
+    topicPrefix: orders
+    credentialsSecret: orders-postgres-cdc
+    include:
+      tables:
+        - public.orders

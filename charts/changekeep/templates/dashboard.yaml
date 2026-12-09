@@ -1,0 +1,25 @@
+{{- if and .Values.metrics.enabled .Values.metrics.grafanaDashboard.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "changekeep.fullname" . }}-dashboard
+  labels:
+    {{- include "changekeep.labels" . | nindent 4 }}
+    {{- toYaml .Values.metrics.grafanaDashboard.labels | nindent 4 }}
+data:
+  changekeep.json: |-
+    {{- .Files.Get "dashboards/changekeep.json" | nindent 4 }}
+{{- end }}
+{{- if .Values.logs.grafanaDashboard.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "changekeep.fullname" . }}-dashboard-logs
+  labels:
+    {{- include "changekeep.labels" . | nindent 4 }}
+    {{- toYaml .Values.logs.grafanaDashboard.labels | nindent 4 }}
+data:
+  changekeep-logs.json: |-
+    {{- .Files.Get "dashboards/changekeep-logs.json" | nindent 4 }}
+{{- end }}

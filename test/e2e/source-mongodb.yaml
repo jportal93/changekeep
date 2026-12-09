@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:7
+          command: ["bash", "-c"]
+          args:
+            - |
+              openssl rand -base64 32 > /tmp/keyfile
+              chmod 400 /tmp/keyfile
+              chown 999:999 /tmp/keyfile
+              exec docker-entrypoint.sh mongod --replSet rs0 --bind_ip_all --oplogSize 990 --keyFile /tmp/keyfile
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: root
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              value: e2e-Secret-Mongo-456
+          ports:
+            - containerPort: 27017
+          readinessProbe:
+            tcpSocket:
+              port: 27017
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo
+spec:
+  selector:
+    app: mongo
+  ports:
+    - port: 27017
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: source-credentials
+type: Opaque
+stringData:
+  CK_CONNECTION_STRING: mongodb://root:e2e-Secret-Mongo-456@mongo:27017/?replicaSet=rs0&authSource=admin
+  CK_PII_SALT: e2e-pii-salt-0123456789abcdefghijklmnop

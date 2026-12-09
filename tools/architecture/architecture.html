@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg:#F6F4EF; --ink:#16202B; --muted:#5B6573; --line:#D9D5CC; --card:#FFFFFF; --teal:#0E7C74; --teal-soft:#E3F1EF; --blue:#2F5E9E; --blue-soft:#EAF0F8; --amber:#C9781B; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1200px; height:700px; overflow:hidden; }
+  body { background:var(--bg); color:var(--ink); font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; padding:34px 40px 26px; display:flex; flex-direction:column; }
+  .head { display:flex; align-items:baseline; gap:18px; }
+  h1 { font-size:40px; font-weight:700; letter-spacing:-.02em; color:var(--teal); }
+  .tag { font-size:21px; color:var(--ink); font-weight:600; }
+  .diagram { flex:1; margin-top:22px; display:grid; grid-template-columns:230px 56px 1fr 56px 318px; align-items:stretch; }
+  .zone { font-size:12.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:8px; }
+  .chips { display:flex; gap:5px; margin-bottom:10px; }
+  .chips span { font-size:12px; font-weight:700; background:#E7E3DA; border-radius:20px; padding:3px 9px; }
+  .col { display:flex; flex-direction:column; }
+  .list { flex:1; display:flex; flex-direction:column; gap:9px; justify-content:space-between; }
+  .card { background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; flex:1; display:flex; flex-direction:column; justify-content:center; animation:glow 2.4s ease-in-out infinite; }
+  .card .name { font-size:18px; font-weight:700; }
+  .card .how { font-size:13.5px; color:var(--muted); margin-top:2px; line-height:1.3; }
+  .link { display:flex; align-items:center; }
+  .wire { width:100%; height:2px; background:var(--ink); opacity:.75; position:relative; }
+  .wire::after { content:""; position:absolute; right:-2px; top:-5px; border-left:9px solid var(--ink); border-top:6px solid transparent; border-bottom:6px solid transparent; }
+  .dot { position:absolute; top:-4px; width:10px; height:10px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 3px rgba(14,124,116,.18); animation:flow 2.4s linear infinite; opacity:0; }
+  @keyframes flow { 0% { left:-4px; opacity:0; } 12% { opacity:1; } 85% { opacity:1; } 100% { left:calc(100% - 6px); opacity:0; } }
+  @keyframes glow { 0%,100% { box-shadow:0 0 0 0 rgba(14,124,116,0); } 18% { box-shadow:0 0 0 5px rgba(14,124,116,.22); } 40% { box-shadow:0 0 0 0 rgba(14,124,116,0); } }
+  .core { border:2px solid var(--teal); background:var(--teal-soft); border-radius:18px; padding:16px 18px; display:flex; flex-direction:column; animation:glow 2.4s ease-in-out infinite; animation-delay:-1.5s; }
+  .core .zone { color:var(--teal); }
+  .core h2 { font-size:25px; color:var(--teal); font-weight:700; }
+  .core .sub { font-size:14.5px; color:var(--muted); margin-top:3px; }
+  .feats { flex:1; margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .feat { background:var(--card); border:1.5px solid #BFDAD6; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center; }
+  .feat b { font-size:15px; display:block; }
+  .feat span { font-size:13px; color:var(--muted); line-height:1.3; display:block; margin-top:2px; }
+  .feat.hb { animation:beat 1.2s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { border-color:#BFDAD6; } 30% { border-color:var(--amber); } }
+  .dest .card { flex-direction:row; align-items:center; justify-content:space-between; gap:10px; }
+  .dest .to { font-size:13px; color:var(--blue); font-weight:700; background:var(--blue-soft); border-radius:8px; padding:5px 9px; text-align:center; line-height:1.25; min-width:118px; }
+  .dest .cloud { font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .foot { margin-top:16px; display:flex; justify-content:space-between; font-size:14px; color:var(--muted); }
+  .foot b { color:var(--ink); }
+</style>
+</head>
+<body>
+  <div class="head"><h1>Changekeep</h1><div class="tag" data-t="tag"></div></div>
+  <div class="diagram">
+    <div class="col">
+      <div class="zone" data-t="sources"></div>
+      <div class="chips"><span>on-prem</span><span>GCP</span><span>AWS</span><span>Azure</span></div>
+      <div class="list">
+        <div class="card" style="animation-delay:-2.4s"><div class="name">MongoDB</div><div class="how">change streams</div></div>
+        <div class="card" style="animation-delay:-2.2s"><div class="name">PostgreSQL</div><div class="how" data-t="pg"></div></div>
+        <div class="card" style="animation-delay:-2.0s"><div class="name">MySQL</div><div class="how">binlog</div></div>
+        <div class="card" style="animation-delay:-1.8s"><div class="name">SQL Server</div><div class="how">CDC</div></div>
+      </div>
+    </div>
+    <div class="link"><div class="wire"><span class="dot"></span><span class="dot" style="animation-delay:-.8s"></span><span class="dot" style="animation-delay:-1.6s"></span></div></div>
+    <div class="core">
+      <div class="zone" data-t="k8s"></div>
+      <h2 data-t="coreTitle"></h2>
+      <div class="sub" data-t="coreSub"></div>
+      <div class="feats">
+        <div class="feat"><b data-t="f1"></b><span data-t="f1d"></span></div>
+        <div class="feat hb"><b data-t="f2"></b><span data-t="f2d"></span></div>
+        <div class="feat"><b data-t="f3"></b><span data-t="f3d"></span></div>
+        <div class="feat"><b data-t="f4"></b><span data-t="f4d"></span></div>
+        <div class="feat"><b data-t="f5"></b><span data-t="f5d"></span></div>
+        <div class="feat"><b data-t="f6"></b><span data-t="f6d"></span></div>
+      </div>
+    </div>
+    <div class="link"><div class="wire"><span class="dot" style="animation-delay:-.4s"></span><span class="dot" style="animation-delay:-1.2s"></span><span class="dot" style="animation-delay:-2.0s"></span></div></div>
+    <div class="col dest">
+      <div class="zone" data-t="dest"></div>
+      <div class="list">
+        <div class="card" style="animation-delay:-1.0s"><div><div class="cloud">Google Cloud</div><div class="name">Pub/Sub</div></div><div class="to">BigQuery</div></div>
+        <div class="card" style="animation-delay:-0.8s"><div><div class="cloud">AWS</div><div class="name">Kinesis</div></div><div class="to">S3 · Redshift</div></div>
+        <div class="card" style="animation-delay:-0.6s"><div><div class="cloud">Azure</div><div class="name">Event Hubs</div></div><div class="to">Fabric · Synapse</div></div>
+        <div class="card" style="animation-delay:-0.4s"><div><div class="cloud" data-t="any"></div><div class="name">Kafka</div></div><div class="to" data-t="kafkaTo"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><div data-t="foot"></div><div data-t="powered"></div></div>
+<script>
+var T = {
+  en: { tag:"Gapless change data capture from any database to the cloud", sources:"Sources", pg:"logical replication", k8s:"Helm chart · Kubernetes", coreTitle:"One connector per source", coreSub:"Reads the database's own change log and publishes every insert, update and delete in seconds",
+        f1:"Offsets that survive restarts", f1d:"Saved on a persistent volume", f2:"Heartbeats", f2d:"Quiet tables keep their position moving", f3:"Self-recovery", f3d:"Rebuilds itself if the position is lost", f4:"Personal data", f4d:"Drop, mask or tokenize before it leaves", f5:"Metrics and alerts", f5d:"Prometheus, Grafana and Loki templates", f6:"Secure by default", f6d:"TLS, Secrets, no cloud keys",
+        dest:"Destinations", any:"Any cloud", kafkaTo:"Your connectors", foot:"<b>At-least-once delivery.</b> Tested by deleting the connector while rows are written: nothing is lost.", powered:"Powered by Debezium" },
+  es: { tag:"Captura de cambios sin huecos, desde cualquier base de datos a la nube", sources:"Fuentes", pg:"replicación lógica", k8s:"Chart de Helm · Kubernetes", coreTitle:"Un conector por fuente", coreSub:"Lee el log de cambios de la propia base y publica cada inserción, actualización y borrado en segundos",
+        f1:"Offsets que sobreviven a los reinicios", f1d:"Guardados en un volumen persistente", f2:"Heartbeats", f2d:"Las tablas quietas siguen avanzando su posición", f3:"Recuperación automática", f3d:"Se reconstruye si pierde la posición", f4:"Datos personales", f4d:"Eliminar, enmascarar o tokenizar antes de salir", f5:"Métricas y alertas", f5d:"Plantillas de Prometheus, Grafana y Loki", f6:"Seguro por defecto", f6d:"TLS, Secrets, sin llaves de nube",
+        dest:"Destinos", any:"Cualquier nube", kafkaTo:"Tus conectores", foot:"<b>Entrega al menos una vez.</b> Probado borrando el conector mientras se escriben filas: no se pierde nada.", powered:"Funciona con Debezium" }
+};
+var parts = location.hash.slice(1).split(","), lang = parts[0] || "en", t = parseFloat(parts[1] || "0");
+document.documentElement.lang = lang;
+document.querySelectorAll("[data-t]").forEach(function (e) { e.innerHTML = T[lang][e.dataset.t]; });
+document.getAnimations().forEach(function (a) { a.pause(); a.currentTime = (a.currentTime || 0) + t; });
+</script>
+</body>
+</html>

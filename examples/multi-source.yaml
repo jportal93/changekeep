@@ -1,0 +1,52 @@
+sink:
+  type: pubsub
+  pubsub:
+    projectId: my-gcp-project
+
+serviceAccount:
+  annotations:
+    iam.gke.io/gcp-service-account: changekeep@my-gcp-project.iam.gserviceaccount.com
+
+networkPolicy:
+  enabled: true
+  metricsFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+
+sources:
+  - name: crm
+    type: mongodb
+    topicPrefix: crm
+    credentialsSecret: crm-mongodb-cdc
+    include:
+      collections:
+        - crm.contacts
+        - crm.deals
+
+  - name: billing
+    type: sqlserver
+    topicPrefix: billing
+    credentialsSecret: billing-sqlserver-cdc
+    include:
+      tables:
+        - dbo.invoices
+        - dbo.payments
+
+  - name: catalog
+    type: postgres
+    topicPrefix: catalog
+    credentialsSecret: catalog-postgres-cdc
+    include:
+      tables:
+        - public.products
+        - public.prices
+
+  - name: inventory
+    type: mysql
+    topicPrefix: inventory
+    serverId: 184054
+    credentialsSecret: inventory-mysql-cdc
+    include:
+      tables:
+        - inventory.stock

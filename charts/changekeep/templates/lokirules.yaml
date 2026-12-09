@@ -1,0 +1,39 @@
+{{- if .Values.logs.lokiRules.enabled }}
+{{- $r := .Values.logs.lokiRules }}
+{{- if eq $r.format "prometheusRule" }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "changekeep.fullname" . }}-logs
+  labels:
+    {{- include "changekeep.labels" . | nindent 4 }}
+    {{- with $r.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $r.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- include "changekeep.lokiRuleGroups" . | nindent 2 }}
+{{- else if eq $r.format "configmap" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "changekeep.fullname" . }}-loki-rules
+  labels:
+    {{- include "changekeep.labels" . | nindent 4 }}
+    {{- with $r.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $r.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+data:
+  changekeep-logs.yaml: |
+    {{- include "changekeep.lokiRuleGroups" . | nindent 4 }}
+{{- else }}
+{{- fail "logs.lokiRules.format must be configmap or prometheusRule" }}
+{{- end }}
+{{- end }}

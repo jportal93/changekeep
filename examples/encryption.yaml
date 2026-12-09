@@ -1,0 +1,45 @@
+sink:
+  type: pubsub
+  pubsub:
+    projectId: my-gcp-project
+
+pii:
+  keyStore:
+    table: changekeep_keys
+    cacheSeconds: 60
+
+sources:
+  - name: crm
+    type: postgres
+    topicPrefix: crm
+    credentialsSecret: crm-postgres-cdc
+    include:
+      tables:
+        - public.customers
+        - public.visits
+    pii:
+      public.customers:
+        email: tokenize
+        phone: mask
+        address: encrypt
+      public.visits:
+        diagnosis: shred
+        notes: shred
+    piiSubjects:
+      public.visits: customer_id
+
+  - name: app
+    type: mongodb
+    topicPrefix: app
+    credentialsSecret: app-mongodb-cdc
+    piiScope: crm
+    include:
+      collections:
+        - app.users
+    pii:
+      app.users:
+        email: tokenize
+        profile.address: encrypt
+        health.allergies: shred
+    piiSubjects:
+      app.users: customerId

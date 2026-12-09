@@ -1,0 +1,162 @@
+image:
+  repository: quay.io/debezium/server
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+sink:
+  type: pubsub
+  credentialsSecret: ""
+  pubsub:
+    projectId: ""
+    address: ""
+    ordering: true
+  kinesis:
+    region: ""
+    endpoint: ""
+  eventhubs:
+    hubName: ""
+  kafka:
+    bootstrapServers: ""
+    producer: {}
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+heartbeat:
+  intervalMs: 10000
+  topic: changekeep-heartbeat
+
+recovery:
+  snapshotMode: when_needed
+  boundedSnapshotMarginSeconds: 600
+
+storage:
+  size: 1Gi
+  storageClass: ""
+
+metrics:
+  enabled: true
+  port: 9404
+  jmxExporter:
+    download: true
+    image: curlimages/curl:8.10.1@sha256:d9b4541e214bcd85196d6e92e2753ac6d0ea699f0af5741f8c6cccbfcf00ef4b
+    version: 1.0.1
+    sha256: 7d61f737fd661610ccc14aea79764faa1ea94a340cbc8f0029b3d2edea3d80c1
+    url: ""
+    path: /jmx/jmx_prometheus_javaagent.jar
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        memory: 64Mi
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    labels: {}
+  prometheusRule:
+    enabled: false
+    labels: {}
+    maxLagSeconds: 300
+    maxSilenceMinutes: 60
+  grafanaDashboard:
+    enabled: false
+    labels:
+      grafana_dashboard: "1"
+
+logs:
+  streamSelector: ""
+  lokiRules:
+    enabled: false
+    format: configmap
+    labels:
+      loki_rule: "1"
+    annotations: {}
+    maxErrorsPer10m: 20
+  grafanaDashboard:
+    enabled: false
+    labels:
+      grafana_dashboard: "1"
+
+pii:
+  maskLength: 10
+  keyStore:
+    table: changekeep_keys
+    cacheSeconds: 60
+  kms:
+    provider: ""
+    aws:
+      region: ""
+      endpoint: ""
+      stsEndpoint: ""
+    gcp:
+      key: ""
+    azure:
+      vaultUrl: ""
+      key: ""
+      version: ""
+    vault:
+      address: ""
+      mount: transit
+      key: ""
+      auth: kubernetes
+      authMount: kubernetes
+      role: ""
+      ca:
+        secret: ""
+        configMap: ""
+        key: ca.crt
+  transform:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 512Mi
+
+configInit:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+networkPolicy:
+  enabled: false
+  metricsFrom: []
+  egress: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 1Gi
+
+javaOpts: "-Xms256m -Xmx768m"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 185
+  fsGroup: 185
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+podLabels: {}
+podAnnotations: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+sources: []

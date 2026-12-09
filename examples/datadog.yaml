@@ -1,0 +1,17 @@
+metrics:
+  enabled: true
+
+podAnnotations:
+  ad.datadoghq.com/debezium.logs: '[{"source": "debezium", "service": "changekeep"}]'
+  ad.datadoghq.com/debezium.checks: |
+    {
+      "openmetrics": {
+        "instances": [
+          {
+            "openmetrics_endpoint": "http://%%host%%:9404/metrics",
+            "namespace": "changekeep",
+            "metrics": ["debezium_metrics_.*"]
+          }
+        ]
+      }
+    }

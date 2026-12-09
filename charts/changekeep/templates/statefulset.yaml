@@ -1,0 +1,337 @@
+{{- range $s := .Values.sources }}
+{{- $ctx := dict "root" $ "source" $s }}
+{{- $name := include "changekeep.sourceName" $ctx }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "changekeep.labels" $ | nindent 4 }}
+    changekeep.io/source: {{ $s.name }}
+spec:
+  clusterIP: None
+  selector:
+    {{- include "changekeep.selectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+    {{- if $.Values.metrics.enabled }}
+    - name: metrics
+      port: {{ $.Values.metrics.port }}
+    {{- end }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "changekeep.labels" $ | nindent 4 }}
+    changekeep.io/source: {{ $s.name }}
+spec:
+  replicas: 1
+  serviceName: {{ $name }}
+  podManagementPolicy: OrderedReady
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      {{- include "changekeep.selectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "changekeep.selectorLabels" $ctx | nindent 8 }}
+        changekeep.io/source-type: {{ $s.type }}
+        {{- with $.Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/config: {{ include "changekeep.properties" $ctx | sha256sum }}
+        {{- if contains "io.changekeep.transforms." (include "changekeep.properties" $ctx) }}
+        checksum/transform: {{ ($.Files.Glob "files/*.java").AsConfig | sha256sum }}
+        {{- end }}
+        {{- with $.Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "changekeep.serviceAccountName" $ }}
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+      {{- $downloadJmx := and $.Values.metrics.enabled $.Values.metrics.jmxExporter.download }}
+      {{- $tokenize := contains "__CK_PII_SALT__" (include "changekeep.properties" $ctx) }}
+      {{- $bounded := contains "__CK_SNAPSHOT_" (include "changekeep.properties" $ctx) }}
+      {{- $render := or $tokenize $bounded }}
+      {{- $transform := contains "io.changekeep.transforms." (include "changekeep.properties" $ctx) }}
+      {{- $vaultCa := contains ".kms.vault.caFile=" (include "changekeep.properties" $ctx) }}
+      {{- if or $downloadJmx $render $transform }}
+      initContainers:
+      {{- end }}
+      {{- if $transform }}
+        - name: transform
+          image: "{{ $.Values.image.repository }}:{{ default $.Chart.AppVersion $.Values.image.tag }}{{ with $.Values.image.digest }}@{{ . }}{{ end }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              cd /debezium
+              libs=$(printf '%s:' lib/*.jar)
+              if ! java -m jdk.compiler/com.sun.tools.javac.Main -nowarn -cp "$libs" -d /transform /transform-source/*.java; then
+                echo "the personal data transform could not be compiled with this image, the connector will not start without it" >&2
+                exit 1
+              fi
+              echo "personal data transform compiled"
+          resources:
+            {{- toYaml $.Values.pii.transform.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: transform-source
+              mountPath: /transform-source
+            - name: transform
+              mountPath: /transform
+            - name: tmp
+              mountPath: /tmp
+      {{- end }}
+      {{- if $render }}
+        - name: config
+          image: "{{ $.Values.image.repository }}:{{ default $.Chart.AppVersion $.Values.image.tag }}{{ with $.Values.image.digest }}@{{ . }}{{ end }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              source=/config-source/application.properties
+              salt="${CK_PII_SALT:-}"
+              if grep -q __CK_PII_SALT__ "$source" && [[ ! "$salt" =~ ^[A-Za-z0-9_-]{32,}$ ]]; then
+                echo "CK_PII_SALT must be at least 32 characters of letters, digits, - or _" >&2
+                exit 1
+              fi
+              since=""
+              epoch=""
+              lsn=""
+              bounded=""
+              if grep -q __CK_SNAPSHOT_ "$source"; then
+                last=""
+                if [ -s /changekeep/data/offsets.dat ]; then
+                  last=$(grep -ao '{[^{}]*}' /changekeep/data/offsets.dat | tail -n 1 || true)
+                fi
+                seconds=0
+                if [[ "$last" != *initsync* && "$last" != *snapshot* ]]; then
+                  if [[ "$last" =~ \"commit_lsn\":\"([0-9a-fA-F]{8}):([0-9a-fA-F]{8}):([0-9a-fA-F]{4})\" ]]; then
+                    lsn="${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}"
+                  elif [[ "$last" =~ \"resume_token\":\"([A-Za-z0-9+/=]+)\" ]]; then
+                    stamp=$(printf '%s' "${BASH_REMATCH[1]}" | base64 -d 2>/dev/null | grep -ao '82[0-9A-F]\{8\}' | head -n 1 || true)
+                    if [ -n "$stamp" ]; then
+                      seconds=$(( 16#${stamp:2} ))
+                    fi
+                  elif [[ "$last" =~ \"ts_usec\":([0-9]{15,17})[,}] ]]; then
+                    seconds=$(( BASH_REMATCH[1] / 1000000 ))
+                  elif [[ "$last" =~ \"ts_sec\":([0-9]{9,11})[,}] ]]; then
+                    seconds=${BASH_REMATCH[1]}
+                  fi
+                fi
+                if [ -n "$lsn" ]; then
+                  bounded=1
+                  echo "bounded snapshot: if the position is lost, only what was modified since the time of LSN 0x$lsn is read again"
+                elif (( seconds > 1400000000 && seconds <= $(date +%s) + 86400 )); then
+                  bounded=1
+                  epoch=$(( seconds - MARGIN_SECONDS ))
+                  since=$(date -u -d "@$epoch" +%Y-%m-%dT%H:%M:%SZ)
+                  echo "bounded snapshot: if the position is lost, only what was modified since $since is read again"
+                else
+                  echo "bounded snapshot: no completed position saved, a snapshot will read everything"
+                fi
+              fi
+              while IFS= read -r line || [ -n "$line" ]; do
+                if [ -z "$bounded" ] && [[ "$line" == debezium.source.snapshot.collection.filter.overrides* || "$line" == debezium.source.snapshot.select.statement.overrides* ]]; then
+                  continue
+                fi
+                line="${line//__CK_SNAPSHOT_LSN__/$lsn}"
+                line="${line//__CK_SNAPSHOT_SINCE_EPOCH__/$epoch}"
+                line="${line//__CK_SNAPSHOT_SINCE__/$since}"
+                printf '%s\n' "${line//__CK_PII_SALT__/$salt}"
+              done < "$source" > /config/application.properties
+          env:
+            - name: MARGIN_SECONDS
+              value: {{ $.Values.recovery.boundedSnapshotMarginSeconds | quote }}
+          {{- with $s.credentialsSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ . }}
+          {{- end }}
+          resources:
+            {{- toYaml $.Values.configInit.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /config-source
+            - name: config-rendered
+              mountPath: /config
+            - name: data
+              mountPath: /changekeep/data
+              readOnly: true
+      {{- end }}
+      {{- if $downloadJmx }}
+      {{- $jmx := $.Values.metrics.jmxExporter }}
+        - name: jmx-exporter
+          image: {{ $jmx.image }}
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              curl -sfL -o "$JAR" "$URL"
+              echo "$SHA256  $JAR" | sha256sum -c -
+          env:
+            - name: JAR
+              value: {{ $jmx.path }}
+            - name: URL
+              value: {{ default (printf "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/%s/jmx_prometheus_javaagent-%s.jar" $jmx.version $jmx.version) $jmx.url }}
+            - name: SHA256
+              value: {{ required "metrics.jmxExporter.sha256 is required when the agent is downloaded" $jmx.sha256 }}
+          resources:
+            {{- toYaml $jmx.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: jmx
+              mountPath: /jmx
+      {{- end }}
+      containers:
+        - name: debezium
+          image: "{{ $.Values.image.repository }}:{{ default $.Chart.AppVersion $.Values.image.tag }}{{ with $.Values.image.digest }}@{{ . }}{{ end }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          env:
+            - name: JAVA_OPTS
+              value: {{ printf "%s%s" $.Values.javaOpts (ternary (printf " -javaagent:%s=%v:/jmx-config/config.yaml" $.Values.metrics.jmxExporter.path $.Values.metrics.port) "" $.Values.metrics.enabled) | quote }}
+          {{- if or $s.credentialsSecret $.Values.sink.credentialsSecret }}
+          envFrom:
+            {{- with $s.credentialsSecret }}
+            - secretRef:
+                name: {{ . }}
+            {{- end }}
+            {{- with $.Values.sink.credentialsSecret }}
+            - secretRef:
+                name: {{ . }}
+            {{- end }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+            {{- if $.Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ $.Values.metrics.port }}
+            {{- end }}
+          startupProbe:
+            httpGet:
+              path: /q/health/live
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: http
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: http
+            periodSeconds: 15
+          resources:
+            {{- toYaml (default $.Values.resources $s.resources) | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: {{ ternary "config-rendered" "config" $render }}
+              mountPath: /debezium/config/application.properties
+              subPath: application.properties
+            - name: data
+              mountPath: /changekeep/data
+            - name: tmp
+              mountPath: /tmp
+            {{- if $transform }}
+            - name: transform
+              mountPath: /debezium/config/lib
+              readOnly: true
+            {{- end }}
+            {{- if $vaultCa }}
+            - name: vault-ca
+              mountPath: /changekeep/vault-ca
+              readOnly: true
+            {{- end }}
+            {{- if $.Values.metrics.enabled }}
+            {{- if $.Values.metrics.jmxExporter.download }}
+            - name: jmx
+              mountPath: /jmx
+            {{- end }}
+            - name: jmx-config
+              mountPath: /jmx-config
+            {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ $name }}
+        {{- if $render }}
+        - name: config-rendered
+          emptyDir:
+            medium: Memory
+        {{- end }}
+        - name: tmp
+          emptyDir: {}
+        {{- if $transform }}
+        - name: transform-source
+          configMap:
+            name: {{ include "changekeep.fullname" $ }}-transform
+        - name: transform
+          emptyDir: {}
+        {{- end }}
+        {{- if $vaultCa }}
+        - name: vault-ca
+          {{- with $.Values.pii.kms.vault.ca.secret }}
+          secret:
+            secretName: {{ . }}
+          {{- else }}
+          configMap:
+            name: {{ $.Values.pii.kms.vault.ca.configMap }}
+          {{- end }}
+        {{- end }}
+        {{- if $.Values.metrics.enabled }}
+        {{- if $.Values.metrics.jmxExporter.download }}
+        - name: jmx
+          emptyDir: {}
+        {{- end }}
+        - name: jmx-config
+          configMap:
+            name: {{ include "changekeep.fullname" $ }}-jmx
+        {{- end }}
+      {{- with $.Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with $.Values.storage.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ $.Values.storage.size }}
+{{- end }}

@@ -1,0 +1,5 @@
+anthropic>=2.18,<3
+pg8000>=1.31
+pymysql>=1.1
+pymongo>=4.6
+python-tds>=1.15

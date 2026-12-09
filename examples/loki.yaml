@@ -1,0 +1,16 @@
+metrics:
+  serviceMonitor:
+    enabled: true
+  prometheusRule:
+    enabled: true
+  grafanaDashboard:
+    enabled: true
+
+logs:
+  lokiRules:
+    enabled: true
+    format: configmap
+    labels:
+      loki_rule: "1"
+  grafanaDashboard:
+    enabled: true

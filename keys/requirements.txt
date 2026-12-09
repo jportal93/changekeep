@@ -1,0 +1,3 @@
+cryptography>=42
+pg8000>=1.31
+pymysql>=1.1

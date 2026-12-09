@@ -1,0 +1,112 @@
+site_name: Changekeep
+site_description: Gapless change data capture from any database to the cloud
+site_url: https://jportal93.github.io/changekeep/
+repo_url: https://github.com/jportal93/changekeep
+repo_name: jportal93/changekeep
+edit_uri: edit/main/docs/
+copyright: Apache License 2.0. Powered by Debezium.
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: es
+          name: Español
+          build: true
+          site_description: Captura de cambios sin huecos, desde cualquier base de datos a la nube
+          copyright: Licencia Apache 2.0. Funciona con Debezium.
+          nav_translations:
+            Home: Inicio
+            Start: Empezar
+            Try it locally: Pruébalo en local
+            Install on a cluster: Instalar en un cluster
+            How it works: Cómo funciona
+            Sources: Fuentes
+            Destinations: Destinos
+            Operate: Operar
+            Restarts and recovery: Reinicios y recuperación
+            Observability: Observabilidad
+            Troubleshooting: Solución de problemas
+            Edge cases: Casos de borde
+            Protect: Proteger
+            Personal data: Datos personales
+            Find personal data: Encontrar datos personales
+            Encrypt and forget: Cifrar y olvidar
+            Security: Seguridad
+            Reference: Referencia
+            Configuration: Configuración
+            Testing: Pruebas
+            Performance: Rendimiento
+            Roadmap: Hoja de ruta
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Start:
+      - Try it locally: getting-started.md
+      - Install on a cluster: install.md
+      - How it works: how-it-works.md
+  - Sources:
+      - MongoDB: sources/mongodb.md
+      - PostgreSQL: sources/postgres.md
+      - MySQL: sources/mysql.md
+      - SQL Server: sources/sqlserver.md
+  - Destinations: destinations.md
+  - Operate:
+      - Restarts and recovery: recovery.md
+      - Observability: observability.md
+      - Troubleshooting: troubleshooting.md
+      - Edge cases: edge-cases.md
+  - Protect:
+      - Personal data: pii.md
+      - Encrypt and forget: encryption.md
+      - Find personal data: scan.md
+      - Security: security.md
+  - Reference:
+      - Configuration: configuration.md
+      - Testing: testing.md
+      - Performance: performance.md
+      - Roadmap: roadmap.md

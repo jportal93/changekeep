@@ -1,0 +1,14 @@
+sink:
+  type: eventhubs
+  credentialsSecret: eventhubs-connection
+  eventhubs:
+    hubName: changekeep
+
+sources:
+  - name: billing
+    type: sqlserver
+    topicPrefix: billing
+    credentialsSecret: billing-sqlserver-cdc
+    include:
+      tables:
+        - dbo.invoices

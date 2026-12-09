@@ -1,0 +1,94 @@
+# Running this manifest accepts the Microsoft Event Hubs emulator license (ACCEPT_EULA=Y).
+# https://github.com/Azure/azure-event-hubs-emulator-installer
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eventhubs-config
+data:
+  Config.json: |
+    {
+      "UserConfig": {
+        "NamespaceConfig": [
+          {
+            "Type": "EventHub",
+            "Name": "emulatorNs1",
+            "Entities": [
+              {
+                "Name": "changekeep",
+                "PartitionCount": 1,
+                "ConsumerGroups": [{"Name": "e2e"}]
+              }
+            ]
+          }
+        ],
+        "LoggingConfig": {"Type": "Console"}
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eventhubs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eventhubs
+  template:
+    metadata:
+      labels:
+        app: eventhubs
+    spec:
+      containers:
+        - name: azurite
+          image: mcr.microsoft.com/azure-storage/azurite:latest
+          ports:
+            - containerPort: 10000
+        - name: emulator
+          image: mcr.microsoft.com/azure-messaging/eventhubs-emulator:latest
+          env:
+            - name: BLOB_SERVER
+              value: 127.0.0.1
+            - name: METADATA_SERVER
+              value: 127.0.0.1
+            - name: ACCEPT_EULA
+              value: "Y"
+          ports:
+            - containerPort: 5672
+          readinessProbe:
+            tcpSocket:
+              port: 5672
+            periodSeconds: 5
+          volumeMounts:
+            - name: config
+              mountPath: /Eventhubs_Emulator/ConfigFiles/Config.json
+              subPath: Config.json
+        - name: tools
+          image: python:3.12-slim
+          command: ["sh", "-c", "pip install -q --root-user-action=ignore azure-eventhub && touch /tmp/ready && sleep infinity"]
+          readinessProbe:
+            exec:
+              command: ["test", "-f", "/tmp/ready"]
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap:
+            name: eventhubs-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eventhubs
+spec:
+  selector:
+    app: eventhubs
+  ports:
+    - port: 5672
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sink-credentials
+type: Opaque
+stringData:
+  CK_EVENTHUBS_CONNECTION_STRING: Endpoint=sb://eventhubs;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true

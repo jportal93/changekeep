@@ -1,0 +1,31 @@
+sink:
+  type: pubsub
+  pubsub:
+    projectId: my-gcp-project
+
+recovery:
+  boundedSnapshotMarginSeconds: 600
+
+sources:
+  - name: orders
+    type: mongodb
+    topicPrefix: orders
+    credentialsSecret: orders-mongodb-cdc
+    include:
+      collections:
+        - shop.orders
+        - shop.customers
+        - shop.settings
+    boundedSnapshot:
+      shop.orders: updatedAt
+      shop.customers: modifiedAt
+
+  - name: crm
+    type: postgres
+    topicPrefix: crm
+    credentialsSecret: crm-postgres-cdc
+    include:
+      tables:
+        - public.customers
+    boundedSnapshot:
+      public.customers: updated_at

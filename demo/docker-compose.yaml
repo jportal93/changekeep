@@ -1,0 +1,47 @@
+name: changekeep-demo
+
+services:
+  mongo:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'try { rs.status().ok } catch (e) { rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongo:27017\"}]}).ok }' | grep -q 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  pubsub:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command: ["gcloud", "beta", "emulators", "pubsub", "start", "--host-port=0.0.0.0:8085", "--project=demo"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8085/v1/projects/demo/topics >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  setup:
+    image: curlimages/curl:8.10.1
+    depends_on:
+      pubsub:
+        condition: service_healthy
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        api=http://pubsub:8085/v1/projects/demo
+        curl -sf -X PUT $$api/topics/orders.shop.orders
+        curl -sf -X PUT $$api/topics/changekeep-heartbeat
+        curl -sf -X PUT -H 'Content-Type: application/json' -d '{"topic":"projects/demo/topics/orders.shop.orders"}' $$api/subscriptions/demo
+
+  changekeep:
+    image: quay.io/debezium/server:3.7.1.Final
+    depends_on:
+      mongo:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    volumes:
+      - ./application.properties:/debezium/config/application.properties:ro
+      - offsets:/debezium/data
+
+volumes:
+  offsets:

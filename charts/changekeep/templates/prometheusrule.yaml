@@ -1,0 +1,44 @@
+{{- if and .Values.metrics.enabled .Values.metrics.prometheusRule.enabled }}
+{{- $r := .Values.metrics.prometheusRule }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "changekeep.fullname" . }}
+  labels:
+    {{- include "changekeep.labels" . | nindent 4 }}
+    {{- with $r.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: changekeep
+      rules:
+        - alert: ChangekeepLagHigh
+          expr: max by (namespace, server) (debezium_metrics_MilliSecondsBehindSource{context="streaming"}) / 1000 > {{ $r.maxLagSeconds }}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ "{{" }} $labels.server {{ "}}" }} is {{ "{{" }} $value | humanizeDuration {{ "}}" }} behind its source"
+        - alert: ChangekeepNoEvents
+          expr: min by (namespace, server) (debezium_metrics_MilliSecondsSinceLastEvent{context="streaming"}) / 60000 > {{ $r.maxSilenceMinutes }}
+          for: 5m
+          labels:
+            severity: info
+          annotations:
+            summary: "{{ "{{" }} $labels.server {{ "}}" }} has not captured a change for {{ "{{" }} $value | printf \"%.0f\" {{ "}}" }} minutes"
+        - alert: ChangekeepNotStreaming
+          expr: max by (namespace, server) (debezium_metrics_Connected{context="streaming"}) == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ "{{" }} $labels.server {{ "}}" }} lost its connection to the source and did not recover"
+        - alert: ChangekeepSnapshotRunning
+          expr: max by (namespace, server) (debezium_metrics_SnapshotRunning{context="snapshot"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ "{{" }} $labels.server {{ "}}" }} has been snapshotting for more than 15 minutes"
+{{- end }}

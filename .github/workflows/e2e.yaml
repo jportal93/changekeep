@@ -1,0 +1,157 @@
+name: e2e
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Lint and render every example
+        run: |
+          for example in mongodb-to-pubsub multi-source pii encryption aws-kinesis azure-eventhubs kafka loki datadog; do
+            helm lint charts/changekeep -f examples/multi-source.yaml -f "examples/$example.yaml"
+            helm template changekeep charts/changekeep -f examples/multi-source.yaml -f "examples/$example.yaml" > /dev/null
+          done
+
+  scan-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Unit tests of the personal data scan
+        run: python3 -W error -m unittest discover scan
+      - name: Unit tests of the key tool
+        run: |
+          pip install -r keys/requirements.txt
+          python3 -W error -m unittest discover keys
+
+  transform-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Unit tests of the personal data transforms
+        run: ./test/transform/run.sh
+      - name: Open keys with LocalStack, OpenBao and Lowkey Vault
+        run: ./test/transform/kms.sh
+
+  chart-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check the rendered chart with kube-linter
+        run: |
+          helm template changekeep charts/changekeep -f examples/multi-source.yaml --set networkPolicy.enabled=true > rendered.yaml
+          docker run --rm -v "$PWD:/work" stackrox/kube-linter@sha256:f2bfce7879206d32f69ab6572c376f916643f54ca291ac38cf7d01ef591ff3f9 lint /work/rendered.yaml
+
+  image-vulnerabilities:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Report known vulnerabilities in the Debezium Server image
+        run: |
+          version=$(grep '^appVersion:' charts/changekeep/Chart.yaml | tr -d '" ' | cut -d: -f2)
+          docker pull -q "quay.io/debezium/server:$version"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c "quay.io/debezium/server:$version" --only-fixed -o table | awk 'NR == 1 || /Critical|High/'
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - source: mongodb
+            sink: pubsub
+          - source: mongodb
+            sink: kafka
+          - source: mongodb
+            sink: kinesis
+          - source: mongodb
+            sink: eventhubs
+            flags: --accept-eventhubs-eula
+          - source: postgres
+            sink: pubsub
+          - source: postgres
+            sink: kafka
+          - source: mysql
+            sink: pubsub
+          - source: sqlserver
+            sink: pubsub
+            flags: --accept-mssql-eula
+          - source: mongodb
+            sink: pubsub
+            flags: --network-policy
+          - source: mongodb
+            sink: pubsub
+            flags: --scenario tls
+          - source: postgres
+            sink: pubsub
+            flags: --scenario tls
+          - source: mongodb
+            sink: pubsub
+            flags: --scenario bounded
+          - source: postgres
+            sink: pubsub
+            flags: --scenario bounded
+          - source: mysql
+            sink: pubsub
+            flags: --scenario bounded
+          - source: sqlserver
+            sink: pubsub
+            flags: --scenario bounded --accept-mssql-eula
+          - source: postgres
+            sink: pubsub
+            flags: --scenario pii
+          - source: mysql
+            sink: pubsub
+            flags: --scenario pii
+          - source: mongodb
+            sink: pubsub
+            flags: --scenario pii
+          - source: sqlserver
+            sink: pubsub
+            flags: --scenario pii --accept-mssql-eula
+          - source: postgres
+            sink: pubsub
+            flags: --scenario shred
+          - source: postgres
+            sink: pubsub
+            flags: --scenario shred --kms vault
+          - source: postgres
+            sink: pubsub
+            flags: --scenario shred --kms vault-tls
+          - source: mysql
+            sink: pubsub
+            flags: --scenario shred
+          - source: mongodb
+            sink: pubsub
+            flags: --scenario shred
+          - source: sqlserver
+            sink: pubsub
+            flags: --scenario shred --accept-mssql-eula
+          - source: mongodb
+            sink: pubsub
+            flags: --scenario recovery
+          - source: postgres
+            sink: pubsub
+            flags: --scenario recovery
+          - source: mysql
+            sink: pubsub
+            flags: --scenario recovery
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install what the shred scenario needs
+        if: contains(matrix.flags, 'shred')
+        run: pip install -r keys/requirements.txt
+      - name: Run ${{ matrix.source }} to ${{ matrix.sink }} ${{ matrix.flags }}
+        run: ./test/e2e/run.py --source ${{ matrix.source }} --sink ${{ matrix.sink }} ${{ matrix.flags }}

@@ -1,0 +1,26 @@
+sink:
+  type: pubsub
+  pubsub:
+    projectId: my-gcp-project
+
+serviceAccount:
+  annotations:
+    iam.gke.io/gcp-service-account: changekeep@my-gcp-project.iam.gserviceaccount.com
+
+metrics:
+  serviceMonitor:
+    enabled: true
+  prometheusRule:
+    enabled: true
+  grafanaDashboard:
+    enabled: true
+
+sources:
+  - name: orders
+    type: mongodb
+    topicPrefix: orders
+    credentialsSecret: orders-mongodb-cdc
+    include:
+      collections:
+        - shop.orders
+        - shop.customers

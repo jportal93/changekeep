@@ -1,0 +1,37 @@
+sink:
+  type: pubsub
+  pubsub:
+    projectId: my-gcp-project
+
+sources:
+  - name: crm
+    type: postgres
+    topicPrefix: crm
+    credentialsSecret: crm-postgres-cdc
+    include:
+      tables:
+        - public.customers
+        - public.tickets
+    pii:
+      public.customers:
+        email: tokenize
+        national_id: tokenize
+        phone: mask
+        full_name: mask
+        birth_date: drop
+        address: drop
+      public.tickets:
+        body: drop
+
+  - name: app
+    type: mongodb
+    topicPrefix: app
+    credentialsSecret: app-mongodb-cdc
+    include:
+      collections:
+        - app.users
+    pii:
+      app.users:
+        email: tokenize
+        profile.phone: mask
+        profile.address: drop

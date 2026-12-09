@@ -1,0 +1,10 @@
+Changekeep is capturing changes from {{ len .Values.sources }} source(s):
+{{- range .Values.sources }}
+  - {{ .name }} ({{ .type }}) -> topics "{{ .topicPrefix }}.*"
+{{- end }}
+
+Heartbeats go to the topic "{{ .Values.heartbeat.topic }}". Create it, and one topic per captured table,
+before the connectors start publishing.
+
+Check a connector:
+  kubectl -n {{ .Release.Namespace }} logs statefulset/{{ include "changekeep.fullname" . }}-<source> -f
