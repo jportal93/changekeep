@@ -182,7 +182,7 @@ Log alerts for Loki (offset not saved, position lost, snapshot ran, sink rejecti
 | PostgreSQL | Kafka (Redpanda) | 400 of 400, no duplicates |
 | MongoDB | Event Hubs (Microsoft emulator) | 400 of 400, no duplicates |
 | MySQL | Pub/Sub (emulator) | 400 of 400, no duplicates |
-| SQL Server | Pub/Sub (emulator) | Not run yet |
+| SQL Server | Pub/Sub (emulator) | Passes in continuous integration |
 
 A second scenario, `--scenario recovery`, checks the worst case: the connector is stopped, rows keep arriving, and the source discards the log position the connector had saved. On start, the connector must notice, rebuild itself with a snapshot and deliver every row.
 
@@ -198,7 +198,7 @@ Recovery repeats the rows already delivered (50 duplicates in each run), because
 
 Each restart run also fails if the connector did not resume from its saved offset, if the offset could not be written, or if a database credential shows up in the logs.
 
-Delivery is at least once, so duplicates after a restart are expected: deduplicate in the destination. The SQL Server test is written but has not run yet: the SQL Server image only exists for amd64, so it needs an Intel or AMD host. It is part of the CI matrix in `.github/workflows/e2e.yaml`.
+Delivery is at least once, so duplicates after a restart are expected: deduplicate in the destination. The SQL Server tests run only in continuous integration (`.github/workflows/e2e.yaml`): the SQL Server image only exists for amd64, so it needs an Intel or AMD host.
 
 The Event Hubs and SQL Server tests use Microsoft images that require accepting their licenses: add `--accept-eventhubs-eula` or `--accept-mssql-eula`.
 
@@ -216,7 +216,7 @@ Defaults, what has been verified, the hardening checklist and known limitations 
 
 - `changekeep` CLI: generate values, check source prerequisites, create topics and subscriptions.
 - Personal data protection, next steps: validation against AWS KMS, Azure Key Vault and Google Cloud KMS. Dropping, masking and tokenizing declared fields already work ([docs/pii.md](docs/pii.md)), so do field encryption with key rotation and keys wrapped by a key management service, and destroying one person's key ([docs/encryption.md](docs/encryption.md)), and a scan proposes which fields to declare ([docs/scan.md](docs/scan.md)).
-- First run of the SQL Server test, and validation on the real clouds.
+- Validation on the real clouds.
 - Kubernetes operator.
 
 ## License

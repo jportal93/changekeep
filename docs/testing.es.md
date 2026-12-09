@@ -37,7 +37,7 @@ Escribe 400 filas y borra el pod del conector a la mitad. Falla si falta una fil
 | PostgreSQL | Pub/Sub (emulador) | 400 de 400, 5 duplicados |
 | PostgreSQL | Kafka (Redpanda) | 400 de 400, sin duplicados |
 | MySQL | Pub/Sub (emulador) | 400 de 400, sin duplicados |
-| SQL Server | Pub/Sub (emulador) | Aún sin ejecutar |
+| SQL Server | Pub/Sub (emulador) | Pasa en integración continua |
 
 ### `recovery`
 
@@ -70,7 +70,7 @@ Declara una política de datos personales, escribe filas con un correo, un telé
 | PostgreSQL | Pasa |
 | MySQL | Pasa |
 | MongoDB | Pasa |
-| SQL Server | Aún sin ejecutar |
+| SQL Server | Pasa en integración continua |
 
 Sin la política, la misma comprobación falla y reporta los tres valores en claro.
 
@@ -83,7 +83,7 @@ Cifra un campo con la llave de la fuente y otro con una llave por persona, guard
 | PostgreSQL | Pasa |
 | MySQL | Pasa |
 | MongoDB | Pasa |
-| SQL Server | Aún sin ejecutar |
+| SQL Server | Pasa en integración continua |
 
 ### `tls`
 

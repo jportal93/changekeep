@@ -33,9 +33,25 @@ Running Debezium is easy. Running it without silently losing data is not. Change
 
 Sources can run anywhere the cluster can reach privately: on-premises, Google Cloud, Azure or AWS.
 
+## What is core and what is optional
+
+The core is capture without loss: persistent offsets, heartbeats, recovery when the source discards the saved position, and the bounded snapshot. It is on by default and it is what the tests cover most.
+
+Everything else is off until you ask for it:
+
+| Optional | Turn it on with |
+|---|---|
+| Drop, mask or tokenize personal data | `sources[].pii` |
+| Encrypt fields and forget a person | `encrypt` and `shred` in `sources[].pii` |
+| Keys wrapped by Vault, AWS KMS, Google Cloud KMS or Azure Key Vault | `pii.kms.provider` |
+| Alerts and dashboards for your Prometheus and Grafana | `metrics.*.enabled`, `logs.*.enabled` |
+| A small Prometheus and Grafana of its own | `monitoring.bundled.enabled` |
+| NetworkPolicy | `networkPolicy.enabled` |
+| Find personal data in a database | the `scan/` tool, outside the chart |
+
 ## How far it has been tested
 
-Everything below runs on a local Kubernetes cluster against real databases and emulated queues. See [Testing](testing.md) for the method and the full results.
+Everything below runs on a local Kubernetes cluster and in continuous integration, against real databases and emulated queues. See [Testing](testing.md) for the method and the full results.
 
 | What | Status |
 |---|---|
@@ -44,7 +60,7 @@ Everything below runs on a local Kubernetes cluster against real databases and e
 | Bounded recovery snapshot | Passes on MongoDB, PostgreSQL and MySQL |
 | Personal data never reaches the queue in clear | Passes on MongoDB, PostgreSQL and MySQL |
 | TLS refusal, NetworkPolicy enforcement, no credentials in logs | Pass |
-| SQL Server | Written, not run yet |
+| SQL Server | Restart, personal data, encryption and bounded recovery pass in continuous integration. Not run anywhere else |
 | Keyless authentication on the real clouds | Not verified yet |
 | Load and performance | [Measured on a laptop](performance.md) with PostgreSQL and MongoDB. Not measured in a cloud |
 

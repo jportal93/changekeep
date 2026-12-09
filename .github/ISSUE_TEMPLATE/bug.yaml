@@ -1,0 +1,35 @@
+name: Problem
+description: Something does not work as the documentation says
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Chart version
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source and destination
+      placeholder: PostgreSQL 16 on Cloud SQL to Pub/Sub
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values
+      description: Without credentials, keys or personal data.
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log of the connector
+      description: Without credentials, keys or personal data.
+      render: text

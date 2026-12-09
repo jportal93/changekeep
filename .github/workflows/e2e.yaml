@@ -39,6 +39,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Unit tests of the personal data transforms
         run: ./test/transform/run.sh
+      - name: The same tests with the previous minor version of Debezium Server
+        run: ./test/transform/run.sh quay.io/debezium/server:3.6.2.Final
       - name: Open keys with LocalStack, OpenBao and Lowkey Vault
         run: ./test/transform/kms.sh
 
@@ -165,6 +167,10 @@ jobs:
           kubectl --context changekeep get pods -A -o wide || true
           for ns in $(kubectl --context changekeep get namespaces -o name | grep -o 'e2e-.*'); do
             kubectl --context changekeep -n "$ns" describe pod -l app.kubernetes.io/name=changekeep | tail -n 60 || true
+            kubectl --context changekeep -n "$ns" get events --sort-by=.lastTimestamp | tail -n 30 || true
+            for workload in $(kubectl --context changekeep -n "$ns" get deployments -o name); do
+              kubectl --context changekeep -n "$ns" logs "$workload" --tail=40 || true
+            done
             for container in transform config debezium; do
               kubectl --context changekeep -n "$ns" logs changekeep-orders-0 -c "$container" --tail=80 || true
               kubectl --context changekeep -n "$ns" logs changekeep-orders-0 -c "$container" --previous --tail=80 || true

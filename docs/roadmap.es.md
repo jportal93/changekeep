@@ -1,10 +1,9 @@
 # Hoja de ruta
 
-Changekeep está en la versión 0.1. Se ha probado en un cluster local, todavía no en producción.
+Changekeep está en la versión 0.1. Se ha probado en un cluster local y en integración continua, todavía no en una nube ni en producción.
 
 ## Lo siguiente
 
-- Primera ejecución de las pruebas de SQL Server, incluido su snapshot de recuperación acotado.
 - Validación en las nubes reales: autenticación sin llaves en GKE y EKS, bases administradas, AlloyDB.
 - Pruebas de carga en una nube, con MySQL y SQL Server, y de los snapshots. Ya hay una primera [prueba de carga](performance.md) en un laptop.
 

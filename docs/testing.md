@@ -37,7 +37,7 @@ Writes 400 rows and deletes the connector pod halfway. Fails if a row is missing
 | PostgreSQL | Pub/Sub (emulator) | 400 of 400, 5 duplicates |
 | PostgreSQL | Kafka (Redpanda) | 400 of 400, no duplicates |
 | MySQL | Pub/Sub (emulator) | 400 of 400, no duplicates |
-| SQL Server | Pub/Sub (emulator) | Not run yet |
+| SQL Server | Pub/Sub (emulator) | Passes in continuous integration |
 
 ### `recovery`
 
@@ -70,7 +70,7 @@ Declares a personal data policy, writes rows with an email, a phone and a note, 
 | PostgreSQL | Pass |
 | MySQL | Pass |
 | MongoDB | Pass |
-| SQL Server | Not run yet |
+| SQL Server | Passes in continuous integration |
 
 Run without the policy, the same check fails and reports the three values in clear.
 
@@ -83,7 +83,7 @@ Encrypts one field with the key of the source and another with a key per person,
 | PostgreSQL | Pass |
 | MySQL | Pass |
 | MongoDB | Pass |
-| SQL Server | Not run yet |
+| SQL Server | Passes in continuous integration |
 
 ### `tls`
 

@@ -33,9 +33,25 @@ Ejecutar Debezium es fácil. Ejecutarlo sin perder datos en silencio no lo es. C
 
 Las fuentes pueden estar en cualquier lugar que el cluster alcance por red privada: on-premises, Google Cloud, Azure o AWS.
 
+## Qué es el núcleo y qué es opcional
+
+El núcleo es la captura sin pérdidas: offsets persistentes, heartbeats, recuperación cuando la fuente descarta la posición guardada y el snapshot acotado. Viene activado y es lo que más cubren las pruebas.
+
+Todo lo demás está apagado hasta que lo pidas:
+
+| Opcional | Se activa con |
+|---|---|
+| Eliminar, enmascarar o tokenizar datos personales | `sources[].pii` |
+| Cifrar campos y olvidar a una persona | `encrypt` y `shred` en `sources[].pii` |
+| Llaves envueltas por Vault, AWS KMS, Google Cloud KMS o Azure Key Vault | `pii.kms.provider` |
+| Alertas y dashboards para tu Prometheus y Grafana | `metrics.*.enabled`, `logs.*.enabled` |
+| Un Prometheus y un Grafana pequeños propios | `monitoring.bundled.enabled` |
+| NetworkPolicy | `networkPolicy.enabled` |
+| Encontrar datos personales en una base | la herramienta `scan/`, fuera del chart |
+
 ## Hasta dónde está probado
 
-Todo lo siguiente corre en un cluster de Kubernetes local, contra bases de datos reales y colas emuladas. El método y los resultados completos están en [Pruebas](testing.md).
+Todo lo siguiente corre en un cluster de Kubernetes local y en integración continua, contra bases de datos reales y colas emuladas. El método y los resultados completos están en [Pruebas](testing.md).
 
 | Qué | Estado |
 |---|---|
@@ -44,7 +60,7 @@ Todo lo siguiente corre en un cluster de Kubernetes local, contra bases de datos
 | Snapshot de recuperación acotado | Pasa en MongoDB, PostgreSQL y MySQL |
 | Los datos personales nunca llegan en claro a la cola | Pasa en MongoDB, PostgreSQL y MySQL |
 | Rechazo sin TLS, NetworkPolicy efectiva, sin credenciales en los logs | Pasan |
-| SQL Server | Escrito, aún sin ejecutar |
+| SQL Server | Reinicio, datos personales, cifrado y recuperación acotada pasan en integración continua. Sin ejecutar en otro lugar |
 | Autenticación sin llaves en las nubes reales | Aún sin verificar |
 | Carga y rendimiento | [Medido en un laptop](performance.md) con PostgreSQL y MongoDB. Sin medir en una nube |
 

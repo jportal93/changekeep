@@ -1,10 +1,9 @@
 # Roadmap
 
-Changekeep is at version 0.1. It has been tested on a local cluster, not yet in production.
+Changekeep is at version 0.1. It has been tested on a local cluster and in continuous integration, not yet in a cloud or in production.
 
 ## Next
 
-- First run of the SQL Server tests, including its bounded recovery snapshot.
 - Validation on the real clouds: keyless authentication on GKE and EKS, managed databases, AlloyDB.
 - Load tests in a cloud, with MySQL and SQL Server, and of the snapshots. A first [load test](performance.md) on a laptop is published.
 

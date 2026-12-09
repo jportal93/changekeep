@@ -235,14 +235,15 @@ class MySQL(Relational):
         return self.mysql(sql)
 
     def mysql(self, sql):
-        return ["env", f"MYSQL_PWD={self.secrets[0]}", "mysql", "-uroot", "shop", "-e", sql]
+        return ["env", f"MYSQL_PWD={self.secrets[0]}", "mysql", "-uroot", "-h127.0.0.1", "shop", "-e", sql]
 
     def init(self, ns):
-        ready = ["env", f"MYSQL_PWD={self.secrets[0]}", "mysql", "-uroot", "-h127.0.0.1", "shop", "-e", "select 1"]
         for _ in range(60):  # over TCP: the server that prepares the data directory only listens on the socket, and stops afterwards
-            if kubectl(ns, "exec", self.workload, "--", *ready, check=False):
+            if kubectl(ns, "exec", self.workload, "--", *self.mysql("select 1"), check=False):
                 break
             time.sleep(5)
+        else:
+            sys.exit("MySQL did not accept connections in 5 minutes:\n" + kubectl(ns, "logs", self.workload, "--tail=40", check=False))
         execute(ns, self.workload, *self.mysql(f"create table if not exists orders (id int auto_increment primary key, test varchar(64), n int, {self.columns})"))
         execute(ns, self.workload, *self.mysql(self.seed))
         if self.old_rows:
@@ -250,7 +251,7 @@ class MySQL(Relational):
 
     def writer(self, ns, run, first=1, count=ROWS, delay_ms=100):
         loop = (f"export MYSQL_PWD={self.secrets[0]}; for i in $(seq {first} {first + count - 1}); do "
-                f"mysql -uroot shop -e \"insert into orders (test, n) values ('{run}', $i)\"; sleep {delay_ms / 1000}; done")
+                f"mysql -uroot -h127.0.0.1 shop -e \"insert into orders (test, n) values ('{run}', $i)\"; sleep {delay_ms / 1000}; done")
         return ["kubectl", "--context", PROFILE, "-n", ns, "exec", self.workload, "--", "sh", "-c", loop]
 
     def lose_position(self, ns):

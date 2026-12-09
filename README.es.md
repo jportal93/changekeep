@@ -182,7 +182,7 @@ Las alertas por logs para Loki (offset sin guardar, posición perdida, snapshot 
 | PostgreSQL | Kafka (Redpanda) | 400 de 400, sin duplicados |
 | MongoDB | Event Hubs (emulador de Microsoft) | 400 de 400, sin duplicados |
 | MySQL | Pub/Sub (emulador) | 400 de 400, sin duplicados |
-| SQL Server | Pub/Sub (emulador) | Aún sin ejecutar |
+| SQL Server | Pub/Sub (emulador) | Pasa en integración continua |
 
 Un segundo escenario, `--scenario recovery`, comprueba el peor caso: el conector está detenido, siguen llegando filas y la base descarta la posición del log que el conector había guardado. Al arrancar, el conector debe notarlo, reconstruirse con un snapshot y entregar todas las filas.
 
@@ -198,7 +198,7 @@ La recuperación repite las filas ya entregadas (50 duplicados en cada prueba), 
 
 Cada prueba de reinicio también falla si el conector no retoma desde su offset guardado, si el offset no se pudo escribir o si una credencial de la base aparece en los logs.
 
-La entrega es "al menos una vez", así que los duplicados tras un reinicio son esperables: hay que deduplicar en el destino. La prueba de SQL Server está escrita, pero aún no se ha ejecutado: la imagen de SQL Server solo existe para amd64, así que necesita un equipo Intel o AMD. Forma parte de la matriz de CI en `.github/workflows/e2e.yaml`.
+La entrega es "al menos una vez", así que los duplicados tras un reinicio son esperables: hay que deduplicar en el destino. Las pruebas de SQL Server corren solo en integración continua (`.github/workflows/e2e.yaml`): la imagen de SQL Server solo existe para amd64, así que necesita un equipo Intel o AMD.
 
 Las pruebas de Event Hubs y de SQL Server usan imágenes de Microsoft que exigen aceptar sus licencias: agrega `--accept-eventhubs-eula` o `--accept-mssql-eula`.
 
@@ -216,7 +216,7 @@ Los valores por defecto, lo que está verificado, la lista de endurecimiento y l
 
 - CLI `changekeep`: genera los valores, revisa los requisitos de cada fuente y crea tópicos y suscripciones.
 - Protección de datos personales, próximos pasos: validación contra AWS KMS, Azure Key Vault y Google Cloud KMS. Ya funciona eliminar, enmascarar y tokenizar los campos declarados ([docs/pii.md](docs/pii.es.md)), también cifrar campos con rotación de llaves y llaves envueltas por un servicio de gestión de llaves, y destruir la llave de una persona ([docs/encryption.md](docs/encryption.es.md)), y un escaneo propone qué campos declarar ([docs/scan.md](docs/scan.es.md)).
-- Primera ejecución de la prueba de SQL Server y validación en las nubes reales.
+- Validación en las nubes reales.
 - Operador de Kubernetes.
 
 ## Licencia
