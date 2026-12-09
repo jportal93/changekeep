@@ -171,7 +171,7 @@ jobs:
             for workload in $(kubectl --context changekeep -n "$ns" get deployments -o name); do
               kubectl --context changekeep -n "$ns" logs "$workload" --tail=40 || true
             done
-            for container in transform config debezium; do
+            for container in jmx-exporter transform config debezium; do
               kubectl --context changekeep -n "$ns" logs changekeep-orders-0 -c "$container" --tail=80 || true
               kubectl --context changekeep -n "$ns" logs changekeep-orders-0 -c "$container" --previous --tail=80 || true
             done

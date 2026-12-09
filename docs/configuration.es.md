@@ -70,7 +70,7 @@ Todos los valores del chart. Los valores por defecto están en [`charts/changeke
 | Llave | Por defecto | Descripción |
 |---|---|---|
 | `metrics.enabled` | `true` | Métricas de Prometheus en el puerto 9404 |
-| `metrics.jmxExporter.download` | `true` | Descarga el agente de métricas al arrancar, verificado contra un SHA-256 |
+| `metrics.jmxExporter.download` | `true` | Descarga el agente de métricas, verificado contra un SHA-256. Se descarga una vez y se guarda en el volumen de datos: los arranques siguientes no necesitan la red |
 | `metrics.serviceMonitor.enabled` | `false` | Crea un ServiceMonitor |
 | `metrics.prometheusRule.enabled` | `false` | Crea las alertas de métricas |
 | `metrics.prometheusRule.maxLagSeconds` | `300` | Umbral de `ChangekeepLagHigh` |

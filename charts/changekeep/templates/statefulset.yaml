@@ -181,9 +181,23 @@ spec:
           command: ["sh", "-c"]
           args:
             - |
-              set -e
-              curl -sfL -o "$JAR" "$URL"
-              echo "$SHA256  $JAR" | sha256sum -c -
+              kept=/changekeep/data/jmx-agent-$SHA256.jar
+              if echo "$SHA256  $kept" | sha256sum -c - >/dev/null 2>&1; then
+                cp "$kept" "$JAR"
+                echo "metrics agent taken from the data volume"
+                exit 0
+              fi
+              if ! curl -sSfL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 10 --max-time 120 -o "$JAR" "$URL"; then
+                echo "the metrics agent could not be downloaded from $URL. Set metrics.jmxExporter.url to a mirror, or metrics.jmxExporter.download=false with an image that includes it" >&2
+                exit 1
+              fi
+              if ! echo "$SHA256  $JAR" | sha256sum -c - >/dev/null; then
+                echo "the metrics agent downloaded from $URL does not match metrics.jmxExporter.sha256, it is not used" >&2
+                exit 1
+              fi
+              rm -f /changekeep/data/jmx-agent-*.jar
+              cp "$JAR" "$kept" || echo "the metrics agent could not be kept on the data volume, it will be downloaded again at the next start"
+              echo "metrics agent downloaded and verified"
           env:
             - name: JAR
               value: {{ $jmx.path }}
@@ -198,6 +212,8 @@ spec:
           volumeMounts:
             - name: jmx
               mountPath: /jmx
+            - name: data
+              mountPath: /changekeep/data
       {{- end }}
       containers:
         - name: debezium
