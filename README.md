@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/changekeep-dark.svg">
+    <img src="docs/img/changekeep-light.svg" alt="Changekeep" height="56">
+  </picture>
+</p>
+
 # Changekeep
 
 **English** · [Español](README.es.md)

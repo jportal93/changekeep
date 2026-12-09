@@ -8,6 +8,8 @@ copyright: Apache License 2.0. Powered by Debezium.
 
 theme:
   name: material
+  logo: img/logo-mark.svg
+  favicon: img/logo.svg
   language: en
   features:
     - navigation.sections
