@@ -1,0 +1,2020 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Captura de cambios sin huecos, desde cualquier base de datos a la nube">
+      
+      
+      
+        <link rel="canonical" href="https://jportal93.github.io/changekeep/es/encryption/">
+      
+      
+        <link rel="prev" href="../pii/">
+      
+      
+        <link rel="next" href="../scan/">
+      
+      
+        
+          <link rel="alternate" href="../../encryption/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="es">
+        
+      
+      
+      <link rel="icon" href="../../img/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Cifrar y olvidar - Changekeep</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cifrar-y-olvidar" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../" title="Changekeep" class="md-header__button md-logo" aria-label="Changekeep" data-md-component="logo">
+      
+  <img src="../../img/logo-mark.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Changekeep
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Cifrar y olvidar
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Seleccionar idioma">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../encryption/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jportal93/changekeep" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jportal93/changekeep
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../" title="Changekeep" class="md-nav__button md-logo" aria-label="Changekeep" data-md-component="logo">
+      
+  <img src="../../img/logo-mark.svg" alt="logo">
+
+    </a>
+    Changekeep
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jportal93/changekeep" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jportal93/changekeep
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Empezar
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Empezar
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pruébalo en local
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalar en un cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cómo funciona
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fuentes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Fuentes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/mongodb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MongoDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/postgres/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PostgreSQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/mysql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MySQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/sqlserver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SQL Server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../destinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Destinos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operar
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operar
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reinicios y recuperación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observabilidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Solución de problemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../edge-cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Casos de borde
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proteger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Proteger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pii/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datos personales
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cifrar y olvidar
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cifrar y olvidar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cifrar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cifrar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#olvidar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Olvidar
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Olvidar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#el-almacen-de-llaves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El almacén de llaves
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#personas-entre-tablas-y-fuentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Personas entre tablas y fuentes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#olvidar-a-una-persona" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Olvidar a una persona
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#llaves-en-un-servicio-de-gestion-de-llaves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Llaves en un servicio de gestión de llaves
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rotar-la-llave" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rotar la llave
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#leer-valores-cifrados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leer valores cifrados
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#si-algo-falla" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Si algo falla
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#que-no-hace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué no hace
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-se-prueba" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cómo se prueba
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encontrar datos personales
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seguridad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referencia
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referencia
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pruebas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendimiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibilidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hoja de ruta
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cifrar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cifrar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#olvidar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Olvidar
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Olvidar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#el-almacen-de-llaves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El almacén de llaves
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#personas-entre-tablas-y-fuentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Personas entre tablas y fuentes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#olvidar-a-una-persona" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Olvidar a una persona
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#llaves-en-un-servicio-de-gestion-de-llaves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Llaves en un servicio de gestión de llaves
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rotar-la-llave" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rotar la llave
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#leer-valores-cifrados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leer valores cifrados
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#si-algo-falla" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Si algo falla
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#que-no-hace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué no hace
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-se-prueba" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cómo se prueba
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="cifrar-y-olvidar">Cifrar y olvidar<a class="headerlink" href="#cifrar-y-olvidar" title="Permanent link">&para;</a></h1>
+<p><code>drop</code>, <code>mask</code> y <code>tokenize</code> destruyen el valor. Dos acciones más lo conservan, para quienes tienen una llave:</p>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Qué recibe el destino</th>
+<th>Úsala cuando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encrypt</code></td>
+<td>El valor cifrado con la llave de la fuente</td>
+<td>Unos pocos roles necesitan el valor real y nadie más debe verlo</td>
+</tr>
+<tr>
+<td><code>shred</code></td>
+<td>El valor cifrado con una llave que pertenece a una persona</td>
+<td>Debes poder dejar ilegibles para siempre los datos de una persona, el derecho al olvido, sin reescribir la cola ni el data lake</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encrypt</code></td>
+<td>Probado en PostgreSQL, MySQL y MongoDB. SQL Server aún sin ejecutar</td>
+</tr>
+<tr>
+<td><code>shred</code></td>
+<td>Probado en PostgreSQL, MySQL y MongoDB, con el almacén de llaves en PostgreSQL. SQL Server, y un almacén de llaves en MySQL, aún sin ejecutar</td>
+</tr>
+<tr>
+<td>Llaves envueltas por un servicio de gestión de llaves, rotación de llaves</td>
+<td>Disponible, ver abajo el estado de cada servicio</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cifrar">Cifrar<a class="headerlink" href="#cifrar" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nt">sources</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crm</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
+<span class="w">    </span><span class="nt">credentialsSecret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crm-postgres-cdc</span>
+<span class="w">    </span><span class="nt">pii</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">public.customers</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">encrypt</span>
+</code></pre></div>
+<p>Agrega la llave al Secret de credenciales de la fuente como <code>CK_PII_KEY</code>: 32 bytes aleatorios en base64.</p>
+<div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">32</span>
+</code></pre></div>
+<p>El destino recibe <code>ck1.&lt;id de llave&gt;.&lt;valor cifrado&gt;</code>. El id de llave dice qué llave escribió el valor; no revela la llave. El mismo valor se cifra a un texto distinto cada vez, así que no puedes cruzar ni contar por un campo cifrado: para eso usa <code>tokenize</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Si se pierde la llave, se pierden todos los valores cifrados</p>
+<p>Guarda una copia de <code>CK_PII_KEY</code> fuera del cluster. No hay forma de recuperar los valores sin ella.</p>
+</div>
+<h2 id="olvidar">Olvidar<a class="headerlink" href="#olvidar" title="Permanent link">&para;</a></h2>
+<p>Cada persona recibe su propia llave, creada la primera vez que se ve uno de sus valores. Para olvidar a una persona destruyes su llave: todo lo que se cifró con ella, en la cola, en el data lake y en cada copia y respaldo de ellos, ya no se puede leer.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">sources</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crm</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
+<span class="w">    </span><span class="nt">credentialsSecret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crm-postgres-cdc</span>
+<span class="w">    </span><span class="nt">pii</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">public.visits</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">diagnosis</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shred</span>
+<span class="w">        </span><span class="nt">notes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shred</span>
+<span class="w">    </span><span class="nt">piiSubjects</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">public.visits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer_id</span>
+</code></pre></div>
+<p><code>piiSubjects</code> indica, para cada tabla, el campo que identifica a la persona. En MongoDB puede ser un campo anidado, como <code>profile.customerId</code>.</p>
+<p>El destino recibe <code>ck2.&lt;id de llave&gt;.&lt;valor cifrado&gt;</code>.</p>
+<h3 id="el-almacen-de-llaves">El almacén de llaves<a class="headerlink" href="#el-almacen-de-llaves" title="Permanent link">&para;</a></h3>
+<p>Las llaves de las personas viven en una tabla de una base de datos que tú eliges: el almacén de llaves. Puede ser PostgreSQL, MySQL o SQL Server. Crea la tabla con <a href="https://github.com/jportal93/changekeep/blob/main/keys/schema.sql">keys/schema.sql</a>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">changekeep_keys</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="n">subject</span><span class="w">     </span><span class="nb">CHAR</span><span class="p">(</span><span class="mi">64</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">  </span><span class="n">key_id</span><span class="w">      </span><span class="nb">CHAR</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">UNIQUE</span><span class="p">,</span>
+<span class="w">  </span><span class="n">wrapped_key</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">255</span><span class="p">)</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="n">created_at</span><span class="w">  </span><span class="k">TIMESTAMP</span><span class="w">    </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="n">shredded_at</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w">    </span><span class="k">NULL</span>
+<span class="p">);</span>
+</code></pre></div>
+<p>En SQL Server usa <code>DATETIME2</code> en vez de <code>TIMESTAMP</code>.</p>
+<p>Agrega al Secret de credenciales de la fuente:</p>
+<table>
+<thead>
+<tr>
+<th>Llave</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CK_PII_KEY</code></td>
+<td>32 bytes aleatorios en base64, igual que para <code>encrypt</code></td>
+</tr>
+<tr>
+<td><code>CK_KEYSTORE_URL</code></td>
+<td>Dirección JDBC del almacén de llaves, como <code>jdbc:postgresql://keys.internal:5432/keys</code></td>
+</tr>
+<tr>
+<td><code>CK_KEYSTORE_USER</code>, <code>CK_KEYSTORE_PASSWORD</code></td>
+<td>Un usuario con <code>SELECT</code> e <code>INSERT</code> sobre la tabla</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>El almacén nunca guarda una llave en claro. Cada llave va cifrada con <code>CK_PII_KEY</code>, así que leer un valor requiere el almacén y además esa llave.</li>
+<li>El almacén nunca guarda a la persona en claro. <code>subject</code> es el SHA-256 del ámbito y del identificador de la persona.</li>
+<li><strong>No captures el almacén de llaves con Changekeep ni con otra replicación.</strong> Una copia de la tabla conserva las llaves que destruyes.</li>
+<li>Con la NetworkPolicy activa, permite la salida hacia el almacén de llaves.</li>
+</ul>
+<h3 id="personas-entre-tablas-y-fuentes">Personas entre tablas y fuentes<a class="headerlink" href="#personas-entre-tablas-y-fuentes" title="Permanent link">&para;</a></h3>
+<p>El ámbito decide qué identificadores son la misma persona. Por defecto es el nombre de la fuente: <code>customer_id = 7</code> en dos tablas de la misma fuente es una persona con una llave. Para compartir personas entre fuentes, dales el mismo <code>piiScope</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">sources</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crm</span>
+<span class="w">    </span><span class="nt">piiScope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customers</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">    </span><span class="nt">piiScope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customers</span>
+</code></pre></div>
+<h3 id="olvidar-a-una-persona">Olvidar a una persona<a class="headerlink" href="#olvidar-a-una-persona" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>keys/requirements.txt
+<span class="nb">export</span><span class="w"> </span><span class="nv">CK_KEYSTORE_URL</span><span class="o">=</span>jdbc:postgresql://keys.internal:5432/keys<span class="w"> </span><span class="nv">CK_KEYSTORE_USER</span><span class="o">=</span>...<span class="w"> </span><span class="nv">CK_KEYSTORE_PASSWORD</span><span class="o">=</span>...
+
+./keys/changekeep_keys.py<span class="w"> </span>shred<span class="w"> </span>--scope<span class="w"> </span>crm<span class="w"> </span>--subject<span class="w"> </span><span class="m">4521</span>
+</code></pre></div>
+<p>Desde ese momento:</p>
+<ul>
+<li>Los valores ya entregados de esa persona no los puede leer nadie.</li>
+<li>Los cambios nuevos de esa persona llegan con el campo enmascarado (<code>pii.maskLength</code> asteriscos). Nunca se le vuelve a crear una llave, tampoco después de un reinicio.</li>
+<li>Un conector en marcha se entera dentro de <code>pii.keyStore.cacheSeconds</code> (60 por defecto). Lo que cifre en ese lapso usa la llave destruida, así que también es ilegible.</li>
+</ul>
+<p>El usuario que destruye llaves necesita <code>UPDATE</code> sobre la tabla. El usuario del conector no.</p>
+<h2 id="llaves-en-un-servicio-de-gestion-de-llaves">Llaves en un servicio de gestión de llaves<a class="headerlink" href="#llaves-en-un-servicio-de-gestion-de-llaves" title="Permanent link">&para;</a></h2>
+<p>Sin esto, <code>CK_PII_KEY</code> en el Secret es la llave misma. Con un servicio de gestión de llaves (KMS), el Secret guarda la llave <strong>envuelta</strong> por el servicio, y el conector le pide al servicio que la abra una vez, al arrancar. Quien lea el Secret no obtiene nada sin permiso para llamar al servicio, y cada apertura queda en el registro de auditoría del servicio.</p>
+<table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vault u OpenBao, motor transit, con la cuenta de servicio del pod</td>
+<td>Probado de punta a punta con OpenBao</td>
+</tr>
+<tr>
+<td>Vault u OpenBao con un token</td>
+<td>Probado contra OpenBao</td>
+</tr>
+<tr>
+<td>Vault u OpenBao con una autoridad certificadora privada</td>
+<td>Probado de extremo a extremo con OpenBao</td>
+</tr>
+<tr>
+<td>AWS KMS</td>
+<td>Probado contra LocalStack, que no verifica firmas. Sin ejecutar contra AWS</td>
+</tr>
+<tr>
+<td>Google Cloud KMS</td>
+<td>Escrito, comprobado solo contra un sustituto. Sin ejecutar contra Google Cloud</td>
+</tr>
+<tr>
+<td>Azure Key Vault</td>
+<td>Probado contra Lowkey Vault, un emulador, con un sustituto para el inicio de sesión. Sin ejecutar contra Azure</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Vault u OpenBao</label><label for="__tabbed_1_2">AWS KMS</label><label for="__tabbed_1_3">Google Cloud KMS</label><label for="__tabbed_1_4">Azure Key Vault</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="nt">pii</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">kms</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vault</span>
+<span class="w">    </span><span class="nt">vault</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://vault.internal:8200</span>
+<span class="w">      </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">changekeep</span>
+<span class="w">      </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">changekeep</span>
+</code></pre></div>
+<p>El pod inicia sesión con su cuenta de servicio de Kubernetes (<code>auth: kubernetes</code>, el valor por defecto) y necesita una política con <code>update</code> sobre <code>transit/decrypt/changekeep</code>. Con <code>auth: token</code>, pon el token en el Secret como <code>CK_VAULT_TOKEN</code>.</p>
+<div class="highlight"><pre><span></span><code>vault<span class="w"> </span>write<span class="w"> </span>-field<span class="o">=</span>ciphertext<span class="w"> </span>transit/datakey/wrapped/changekeep<span class="w"> </span><span class="nv">bits</span><span class="o">=</span><span class="m">256</span>
+</code></pre></div>
+<p>Pon la salida, que empieza con <code>vault:v1:</code>, en el Secret como <code>CK_PII_KEY</code>.</p>
+<p>Cuando el certificado de Vault viene de una autoridad certificadora privada, entrega esa autoridad al conector:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">pii</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">kms</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">vault</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://vault.internal:8200</span>
+<span class="w">      </span><span class="nt">ca</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">secret</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vault-ca</span>
+<span class="w">        </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ca.crt</span>
+</code></pre></div>
+<p><code>ca.secret</code> o <code>ca.configMap</code> nombra un objeto en el namespace del release que contiene los certificados de la autoridad en PEM bajo <code>key</code> (<code>ca.crt</code> por defecto). El conector confía entonces en Vault solo si esa autoridad emitió su certificado, y la dirección debe empezar con <code>https://</code>. Después de cambiar la autoridad certificadora, reinicia el conector: se lee cuando el conector arranca.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="nt">pii</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">kms</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">aws</span>
+<span class="w">    </span><span class="nt">aws</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">us-east-1</span>
+</code></pre></div>
+<p>El pod necesita <code>kms:Decrypt</code> sobre la llave, mediante el rol de su cuenta de servicio, EKS Pod Identity o llaves de acceso en el entorno.</p>
+<div class="highlight"><pre><span></span><code>aws<span class="w"> </span>kms<span class="w"> </span>generate-data-key-without-plaintext<span class="w"> </span>--key-id<span class="w"> </span>alias/changekeep<span class="w"> </span>--key-spec<span class="w"> </span>AES_256<span class="w"> </span>--query<span class="w"> </span>CiphertextBlob<span class="w"> </span>--output<span class="w"> </span>text
+</code></pre></div>
+<p>Pon la salida en el Secret como <code>CK_PII_KEY</code>.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="nt">pii</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">kms</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gcp</span>
+<span class="w">    </span><span class="nt">gcp</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">projects/my-project/locations/global/keyRings/changekeep/cryptoKeys/pii</span>
+</code></pre></div>
+<p>El pod necesita <code>roles/cloudkms.cryptoKeyDecrypter</code> sobre la llave, mediante Workload Identity.</p>
+<div class="highlight"><pre><span></span><code>openssl<span class="w"> </span>rand<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>gcloud<span class="w"> </span>kms<span class="w"> </span>encrypt<span class="w"> </span>--location<span class="w"> </span>global<span class="w"> </span>--keyring<span class="w"> </span>changekeep<span class="w"> </span>--key<span class="w"> </span>pii<span class="w"> </span>--plaintext-file<span class="w"> </span>-<span class="w"> </span>--ciphertext-file<span class="w"> </span>-<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'\n'</span>
+</code></pre></div>
+<p>Pon la salida en el Secret como <code>CK_PII_KEY</code>.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="nt">pii</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">kms</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">azure</span>
+<span class="w">    </span><span class="nt">azure</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">vaultUrl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://my-vault.vault.azure.net</span>
+<span class="w">      </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">changekeep</span>
+<span class="nt">serviceAccount</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">annotations</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">azure.workload.identity/client-id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;id de cliente de la identidad&gt;</span>
+<span class="nt">podLabels</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">azure.workload.identity/use</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
+</code></pre></div>
+<p>La llave en el vault es una llave RSA. La identidad del pod necesita la operación de descifrado sobre ella, por ejemplo el rol Key Vault Crypto User, mediante workload identity. Sin workload identity, pon <code>AZURE_TENANT_ID</code>, <code>AZURE_CLIENT_ID</code> y <code>AZURE_CLIENT_SECRET</code> en el Secret.</p>
+<div class="highlight"><pre><span></span><code>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>encrypt<span class="w"> </span>--vault-name<span class="w"> </span>my-vault<span class="w"> </span>--name<span class="w"> </span>changekeep<span class="w"> </span>--algorithm<span class="w"> </span>RSA-OAEP-256<span class="w"> </span>--data-type<span class="w"> </span>base64<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--value<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-base64<span class="w"> </span><span class="m">32</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span>--query<span class="w"> </span><span class="s2">"join(' ', [kid, result])"</span><span class="w"> </span>-o<span class="w"> </span>tsv
+</code></pre></div>
+<p>Pon la salida en el Secret como <code>CK_PII_KEY</code>. Es el identificador de la llave, un espacio y la llave envuelta. El identificador lleva la versión de la llave del vault: Key Vault solo abre una llave envuelta con la versión que la envolvió, así que después de rotar la llave del vault las llaves envueltas antiguas se siguen abriendo.</p>
+</div>
+</div>
+</div>
+<ul>
+<li>Si el servicio no responde o se niega, el conector no arranca. Nunca recurre a otra llave.</li>
+<li>Al servicio solo se le llama al arrancar. Un conector en marcha mantiene la llave abierta en memoria.</li>
+<li>Rotar la llave dentro del servicio no requiere nada de Changekeep: el servicio sigue abriendo lo que envolvió antes. En Azure esto se cumple porque la llave envuelta lleva su identificador de llave.</li>
+<li>Con la NetworkPolicy activa, permite la salida hacia el servicio.</li>
+<li>Sin <code>pii.kms.vault.ca</code>, Vault debe presentar un certificado en el que Java confíe por defecto. Un certificado en el que el conector no confía lo detiene al arrancar, con un mensaje que lo dice.</li>
+</ul>
+<p>Para leer valores, abre la llave con el servicio y entrégasela a la herramienta:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CK_PII_KEY</span><span class="o">=</span><span class="k">$(</span>vault<span class="w"> </span>write<span class="w"> </span>-field<span class="o">=</span>plaintext<span class="w"> </span>transit/decrypt/changekeep<span class="w"> </span><span class="nv">ciphertext</span><span class="o">=</span><span class="s2">"</span><span class="nv">$WRAPPED</span><span class="s2">"</span><span class="k">)</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">CK_PII_KEY</span><span class="o">=</span><span class="k">$(</span>aws<span class="w"> </span>kms<span class="w"> </span>decrypt<span class="w"> </span>--ciphertext-blob<span class="w"> </span>fileb://&lt;<span class="o">(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$WRAPPED</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d<span class="k">)</span><span class="w"> </span>--query<span class="w"> </span>Plaintext<span class="w"> </span>--output<span class="w"> </span>text<span class="o">)</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">CK_PII_KEY</span><span class="o">=</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$WRAPPED</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d<span class="w"> </span><span class="p">|</span><span class="w"> </span>gcloud<span class="w"> </span>kms<span class="w"> </span>decrypt<span class="w"> </span>--location<span class="w"> </span>global<span class="w"> </span>--keyring<span class="w"> </span>changekeep<span class="w"> </span>--key<span class="w"> </span>pii<span class="w"> </span>--ciphertext-file<span class="w"> </span>-<span class="w"> </span>--plaintext-file<span class="w"> </span>-<span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="k">)</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">CK_PII_KEY</span><span class="o">=</span><span class="k">$(</span>az<span class="w"> </span>keyvault<span class="w"> </span>key<span class="w"> </span>decrypt<span class="w"> </span>--id<span class="w"> </span><span class="s2">"&lt;id de llave&gt;"</span><span class="w"> </span>--algorithm<span class="w"> </span>RSA-OAEP-256<span class="w"> </span>--data-type<span class="w"> </span>base64<span class="w"> </span>--value<span class="w"> </span><span class="s2">"&lt;llave envuelta&gt;"</span><span class="w"> </span>--query<span class="w"> </span>result<span class="w"> </span>-o<span class="w"> </span>tsv<span class="k">)</span>
+</code></pre></div>
+<h2 id="rotar-la-llave">Rotar la llave<a class="headerlink" href="#rotar-la-llave" title="Permanent link">&para;</a></h2>
+<p>Cada valor lleva el identificador de la llave que lo escribió, así que llaves antiguas y nuevas pueden convivir.</p>
+<ol>
+<li>Crea una llave nueva. Ponla en el Secret como <code>CK_PII_KEY</code> y mueve la anterior a <code>CK_PII_KEYS_OLD</code> (varias llaves anteriores se separan con comas). Reinicia el conector: <code>kubectl rollout restart statefulset/&lt;nombre&gt;</code>. Desde aquí, los valores nuevos usan la llave nueva.</li>
+<li>
+<p>Si usas <code>shred</code>, envuelve las llaves de las personas con la llave nueva. Ejecútalo con ambas llaves en el entorno:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CK_PII_KEY</span><span class="o">=</span>&lt;nueva&gt;<span class="w"> </span><span class="nv">CK_PII_KEYS_OLD</span><span class="o">=</span>&lt;anterior&gt;
+./keys/changekeep_keys.py<span class="w"> </span>rewrap
+</code></pre></div>
+</li>
+<li>
+<p>Quita <code>CK_PII_KEYS_OLD</code> del Secret del conector y reinícialo. El conector ya no tiene la llave anterior.</p>
+</li>
+</ol>
+<p><strong>La rotación protege lo que se escribe desde ahora.</strong> Los valores ya entregados siguen cifrados con la llave anterior, porque la cola y el data lake no se reescriben. Quien necesite leerlos conserva la llave anterior, en <code>CK_PII_KEYS_OLD</code> cuando usa la herramienta. Los valores cifrados para una persona (<code>shred</code>) no se ven afectados: su llave es la de la persona, solo cambia su envoltura.</p>
+<p>Si el conector encuentra a una persona cuya llave fue envuelta con una llave que no tiene, se detiene y nombra el identificador de la llave que falta.</p>
+<h2 id="leer-valores-cifrados">Leer valores cifrados<a class="headerlink" href="#leer-valores-cifrados" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CK_PII_KEY</span><span class="o">=</span>...
+./keys/changekeep_keys.py<span class="w"> </span>decrypt<span class="w"> </span>ck1.1a2b3c4d.AbCd...
+bq<span class="w"> </span>query<span class="w"> </span>--format<span class="o">=</span>csv<span class="w"> </span><span class="s1">'select diagnosis from lake.visits'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./keys/changekeep_keys.py<span class="w"> </span>decrypt
+</code></pre></div>
+<p>Un valor cuya llave fue destruida imprime <code>(key destroyed)</code>.</p>
+<p>Para leer valores desde tu propio código, el formato es:</p>
+<ul>
+<li><code>&lt;data&gt;</code> es base64 seguro para URL, sin relleno, de: 24 bytes aleatorios, luego el texto cifrado con AES-256-GCM y su etiqueta de 16 bytes.</li>
+<li>La llave de cada valor es <code>HMAC-SHA256(llave, "changekeep-v1" + primeros 12 bytes aleatorios)</code>. Los otros 12 bytes aleatorios son el nonce. No hay datos asociados.</li>
+<li>Para <code>ck1.&lt;id de llave&gt;.&lt;data&gt;</code>, <code>llave</code> es la llave de la fuente con ese id. El id de una llave son los primeros 8 caracteres hexadecimales de <code>SHA-256("changekeep-key-id" + llave)</code>.</li>
+<li>Para <code>ck2.&lt;id de llave&gt;.&lt;data&gt;</code>, <code>llave</code> es la llave de la persona: lee <code>wrapped_key</code> del almacén por <code>key_id</code>. Está escrita como <code>&lt;id de la llave de la fuente&gt;.&lt;data&gt;</code>; abre <code>&lt;data&gt;</code> de la misma forma con esa llave de la fuente.</li>
+</ul>
+<p>Derivar una llave por valor permite que una llave cifre cualquier cantidad de valores. El formato es propio de Changekeep: las funciones de cifrado de BigQuery y de otros warehouses no lo leen.</p>
+<h2 id="si-algo-falla">Si algo falla<a class="headerlink" href="#si-algo-falla" title="Permanent link">&para;</a></h2>
+<p>Changekeep se detiene en vez de entregar un valor en claro, y continúa desde la misma posición cuando se corrige la causa.</p>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No se puede llegar al almacén de llaves</td>
+<td>El conector se detiene y el pod se reinicia hasta que el almacén vuelve. No se pierde nada. Probado en PostgreSQL</td>
+</tr>
+<tr>
+<td>Una columna a cifrar no es de texto (fuentes SQL)</td>
+<td>El conector se detiene y nombra la columna. Usa <code>drop</code> para ella</td>
+</tr>
+<tr>
+<td>Una columna a cifrar es parte de la llave primaria</td>
+<td>El conector se detiene y nombra la columna</td>
+</tr>
+<tr>
+<td>La fila no tiene valor en el campo que identifica a la persona</td>
+<td>El campo se enmascara</td>
+</tr>
+<tr>
+<td><code>CK_PII_KEY</code> no es la llave con la que se escribió el almacén</td>
+<td>El conector se detiene</td>
+</tr>
+</tbody>
+</table>
+<p>Una alerta sobre reinicios del conector cubre todos estos casos.</p>
+<h2 id="que-no-hace">Qué no hace<a class="headerlink" href="#que-no-hace" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Sin un servicio de gestión de llaves, la llave es un valor en un Secret de Kubernetes.</strong> Quien pueda leer ese Secret puede leer todos los campos <code>encrypt</code> y, con el almacén, todos los campos <code>shred</code>.</li>
+<li><strong>Con uno, la llave abierta sigue viviendo en la memoria del pod</strong>, y quien pueda llamar al servicio como el pod puede abrirla.</li>
+<li><strong>La rotación no vuelve a cifrar lo ya entregado.</strong></li>
+<li><strong>Olvidar solo cubre los campos <code>shred</code>.</strong> Los demás campos de esa persona, sus tokens (un token sigue siendo un dato personal) y lo que alguien haya descifrado y guardado en otro lugar no se ven afectados.</li>
+<li><strong>Un respaldo del almacén de llaves conserva las llaves destruidas.</strong> Restaurar un respaldo antiguo las trae de vuelta. Deja que los respaldos del almacén expiren pronto y no restaures uno sobre datos más nuevos.</li>
+<li><strong>Si se pierde el almacén de llaves, se pierden todos los valores <code>shred</code>.</strong> Por eso necesita respaldos, lo que choca con el punto anterior: decide la retención a propósito.</li>
+<li><strong>En las fuentes SQL solo se pueden cifrar columnas de texto simple.</strong> Números, fechas y columnas JSON o UUID no. En MongoDB se puede cifrar cualquier valor, y se escribe como texto.</li>
+<li><strong>Los valores cifrados son más largos</strong> que el original: unos 60 caracteres más un tercio del largo del valor.</li>
+<li><strong>Si el campo que identifica a la persona cambia en una fila</strong>, los valores posteriores usan la llave de la nueva persona.</li>
+<li><strong>El rendimiento no se ha medido.</strong> Cada valor cuesta un cifrado, y cada persona una lectura del almacén por cada <code>cacheSeconds</code>.</li>
+<li><strong>El escaneo no propone estas acciones.</strong> <a href="../scan/">Encontrar datos personales</a> propone <code>drop</code>, <code>mask</code> y <code>tokenize</code>; elegir <code>encrypt</code> o <code>shred</code> es decisión tuya.</li>
+<li>Los mensajes de la herramienta de llaves están en inglés.</li>
+</ul>
+<h2 id="como-se-prueba">Cómo se prueba<a class="headerlink" href="#como-se-prueba" title="Permanent link">&para;</a></h2>
+<p><code>./test/e2e/run.py --source postgres --sink pubsub --scenario shred</code> instala el chart con un almacén de llaves, escribe filas de cinco personas y las vuelve a leer con las llaves. Luego destruye la llave de una persona y falla a menos que:</p>
+<ul>
+<li>los valores anteriores de esa persona ya no se puedan leer, y los de las demás sí;</li>
+<li>las filas nuevas de esa persona lleguen enmascaradas, también después de borrar el pod del conector;</li>
+<li>no se cree una llave nueva para esa persona;</li>
+<li>ningún valor, llave ni contraseña aparezca en la cola, los logs o el ConfigMap.</li>
+</ul>
+<p>Luego rota la llave de la fuente, vuelve a envolver las llaves de las personas, quita la llave antigua del conector y comprueba que los valores nuevos y antiguos se siguen leyendo con las llaves correctas. Con <code>--kms vault</code> las llaves van envueltas por OpenBao y se abren con la cuenta de servicio del pod: esa variante pasa en PostgreSQL. Con <code>--kms vault-tls</code> se llega a OpenBao sobre TLS con una autoridad certificadora creada para la ejecución, montada por el chart: también pasa en PostgreSQL.</p>
+<table>
+<thead>
+<tr>
+<th>Fuente</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PostgreSQL</td>
+<td>Pasa</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>Pasa</td>
+</tr>
+<tr>
+<td>MongoDB</td>
+<td>Pasa</td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>Aún sin ejecutar</td>
+</tr>
+</tbody>
+</table>
+<p>Las transformaciones tienen 140 comprobaciones propias (<code>./test/transform/run.sh</code>), <code>./test/transform/kms.sh</code> abre llaves con LocalStack, OpenBao (también sobre TLS con su propia autoridad certificadora) y Lowkey Vault corriendo en local, y la herramienta de llaves se prueba contra una segunda implementación del formato (<code>python -m unittest discover keys</code>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pie" >
+        
+          
+          <a href="../pii/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: Datos personales">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                Datos personales
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../scan/" class="md-footer__link md-footer__link--next" aria-label="Siguiente: Encontrar datos personales">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Siguiente
+              </span>
+              <div class="md-ellipsis">
+                Encontrar datos personales
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Licencia Apache 2.0. Funciona con Debezium.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
