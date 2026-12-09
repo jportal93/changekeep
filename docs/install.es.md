@@ -78,9 +78,18 @@ sources:
 ```
 
 ```bash
-git clone https://github.com/jportal93/changekeep.git
-helm install changekeep ./changekeep/charts/changekeep -n cdc --create-namespace -f values.yaml
+helm install changekeep oci://ghcr.io/jportal93/charts/changekeep --version 0.1.0 -n cdc --create-namespace -f values.yaml
 ```
+
+El chart va firmado. Para comprobarlo antes de instalar, con [cosign](https://docs.sigstore.dev/cosign/system_config/installation/):
+
+```bash
+cosign verify ghcr.io/jportal93/charts/changekeep:0.1.0 \
+  --certificate-identity-regexp '^https://github.com/jportal93/changekeep/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Cada versión es también un archivo en los [releases](https://github.com/jportal93/changekeep/releases) del repositorio.
 
 ## Comprobar que funciona
 

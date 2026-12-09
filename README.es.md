@@ -100,7 +100,7 @@ El delete hecho durante el reinicio llega igual. Para limpiar: `docker compose d
    ```
 
    ```bash
-   helm install changekeep ./charts/changekeep -n cdc --create-namespace -f values.yaml
+   helm install changekeep oci://ghcr.io/jportal93/charts/changekeep --version 0.1.0 -n cdc --create-namespace -f values.yaml
    ```
 
 5. Para llevar los datos de Pub/Sub a BigQuery, usa una [suscripción de BigQuery](https://cloud.google.com/pubsub/docs/bigquery) por tópico.

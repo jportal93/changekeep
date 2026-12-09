@@ -4,14 +4,6 @@ Notable changes of each version. Changekeep follows semantic versioning; before 
 
 ## Unreleased
 
-### Added
-
-- Bundled monitoring: a small Prometheus and Grafana that watch only the release (`monitoring.bundled.enabled`).
-- Logo.
-- The metrics agent is downloaded once, with retries and a second source, and kept on the data volume: a restart no longer depends on the network.
-- Compatibility policy, and the personal data transforms tested with Debezium Server 3.6.2.
-- SQL Server passes its restart, personal data, encryption and bounded recovery tests in continuous integration.
-
 ## 0.1.0
 
 First public version.
@@ -23,3 +15,8 @@ First public version.
 - A tool to find personal data in a database, with rules and an optional model.
 - Metrics, alerts and dashboards for Prometheus, Grafana and Loki.
 - End-to-end tests, a load test, and documentation in English and Spanish.
+- Bundled monitoring: a small Prometheus and Grafana that watch only the release (`monitoring.bundled.enabled`).
+- Logo.
+- The metrics agent is downloaded once, with retries and a second source, and kept on the data volume: a restart no longer depends on the network.
+- Compatibility policy, and the personal data transforms tested with Debezium Server 3.6.2.
+- SQL Server passes its restart, personal data, encryption and bounded recovery tests in continuous integration.

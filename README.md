@@ -100,7 +100,7 @@ The delete made during the restart still arrives. Clean up with `docker compose 
    ```
 
    ```bash
-   helm install changekeep ./charts/changekeep -n cdc --create-namespace -f values.yaml
+   helm install changekeep oci://ghcr.io/jportal93/charts/changekeep --version 0.1.0 -n cdc --create-namespace -f values.yaml
    ```
 
 5. From Pub/Sub to BigQuery, use a [BigQuery subscription](https://cloud.google.com/pubsub/docs/bigquery) per topic.

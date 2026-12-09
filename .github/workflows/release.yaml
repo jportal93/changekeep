@@ -1,0 +1,38 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write
+
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
+      - name: Package, publish and sign the chart
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(grep '^version:' charts/changekeep/Chart.yaml | cut -d' ' -f2)
+          if [ "v$version" != "$TAG" ]; then
+            echo "the tag $TAG does not match the chart version $version" >&2
+            exit 1
+          fi
+          helm lint charts/changekeep -f examples/multi-source.yaml
+          helm package charts/changekeep
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER}/charts"
+          echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          helm push "changekeep-$version.tgz" "oci://$registry" 2>&1 | tee push.log
+          digest=$(grep -o 'sha256:[0-9a-f]\{64\}' push.log | tail -n 1)
+          echo "$GH_TOKEN" | cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          cosign sign --yes "$registry/changekeep@$digest"
+          awk -v section="## $version" '$0 == section {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release create "$TAG" "changekeep-$version.tgz" --title "Changekeep $version" --notes-file notes.md
